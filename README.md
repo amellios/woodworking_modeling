@@ -1,6 +1,6 @@
 # Woodworks Studio
 
-Model furniture using individual boards and rods in a WebGL 2 browser. Start with the audio cabinet, rounded bench or round-leg table, or press **N** for an empty project. **C** opens grouped cuts and **W** opens Workshop. Search Commands for the illustrated assembly guide.
+Model furniture using individual boards and rods in a WebGL 2 browser. **C** opens grouped cuts and **W** opens Workshop. Search Commands for the illustrated assembly guide.
 
 ## Check a room
 
