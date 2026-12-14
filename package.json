@@ -1,0 +1,14 @@
+{
+  "name": "woodworks-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.js",
+    "build": "node tools/build.js",
+    "test": "npm run build && node --test"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2"
+  }
+}
