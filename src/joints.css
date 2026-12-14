@@ -1,0 +1,327 @@
+#jointEditor {
+  width: 1150px;
+  height: 790px;
+  max-width: 96vw;
+  max-height: 94dvh;
+  overflow: hidden;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+#jointEditor[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#jointEditor p,
+#jointEditor ul,
+#jointEditor label {
+  margin: 0;
+}
+#jointEditor p,
+#jointEditor li,
+#jointEditor summary,
+#jointSummary {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#jointEditor p,
+#jointSummary {
+  color: var(--quiet);
+}
+#jointEditor a {
+  color: var(--hot);
+  text-underline-offset: 2px;
+}
+.joint-bar,
+.joint-group,
+.joint-row,
+#jointHoles,
+#jointReport h3,
+.joint-settings h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#jointEditor .joint-bar {
+  min-height: 0;
+  height: auto;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#jointEditor footer.joint-bar {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.joint-bar h2,
+#jointSummary {
+  margin-right: auto;
+}
+#jointApply {
+  padding-inline: 22px;
+}
+#jointIndex {
+  max-width: 100%;
+  font-size: 13px;
+}
+.joint-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 355px;
+  min-height: 0;
+}
+#jointEditor .joint-body.joint-empty {
+  grid-template-columns: 1fr;
+  grid-template-rows: 100%;
+}
+.joint-empty #jointReport {
+  text-align: center;
+}
+.joint-empty #jointReport h3 {
+  justify-content: center;
+}
+.joint-stage {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr) minmax(auto, 24%);
+}
+.joint-view {
+  background:
+    radial-gradient(var(--line) 0.85px, transparent 1px) 0 0/16px 16px,
+    var(--fog);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  gap: 10px;
+  text-align: center;
+}
+.joint-group {
+  justify-self: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+  box-shadow: var(--shadow);
+  gap: 2px;
+}
+.joint-group button {
+  border: 0;
+  padding: 5px 14px;
+}
+.joint-group [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#jointDrawing {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+}
+#jointDrawing svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 435px;
+}
+#jointHoles {
+  min-width: 0;
+  overflow-x: auto;
+  padding: 3px;
+  justify-content: safe center;
+}
+#jointHoles:empty,
+#jointCaption:empty {
+  display: none;
+}
+#jointHoles button {
+  flex-shrink: 0;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+#jointHoles [aria-pressed="true"],
+#flipJoint[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--pale);
+}
+#jointHoles [data-issue="true"] {
+  color: var(--hot);
+}
+#jointReport {
+  border-top: 1px solid var(--line);
+  padding: 16px 20px;
+  overflow: auto;
+}
+#jointReport h3 {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+#jointReport ul {
+  padding: 5px 0 8px 17px;
+}
+.joint-settings input[readonly] {
+  color: var(--quiet);
+  background: var(--paper);
+}
+#jointReport li + li {
+  margin-top: 3px;
+}
+.joint-status {
+  background: #fff0e8;
+  color: #a33212;
+  padding: 4px 9px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.joint-status[data-fit="pass"] {
+  color: #12664f;
+  background: #def4e9;
+}
+.joint-status[data-fit="review"] {
+  color: #85570b;
+  background: #fff1c9;
+}
+.joint-settings {
+  overflow: auto;
+  border-left: 1px solid var(--line);
+}
+.joint-settings section {
+  padding: 16px 19px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.joint-settings h3 {
+  font-size: 15px;
+  justify-content: space-between;
+}
+.joint-settings small {
+  font-weight: 450;
+}
+.joint-settings input,
+.joint-settings select {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  margin: 4px 0 0;
+  padding: 8px;
+  background: var(--fog);
+  text-overflow: ellipsis;
+}
+.joint-settings input:invalid {
+  border-color: var(--hot);
+}
+.joint-settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#jointEditor details p + p,
+#jointEditor details summary + div,
+#jointEditor #jointJig p {
+  margin-top: 8px;
+}
+.joint-row {
+  justify-content: space-between;
+  font-size: 12px;
+}
+.joint-row button {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.joint-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#jointRevision {
+  border-radius: 8px;
+  background: var(--pale);
+  padding: 10px;
+}
+#jointRevision button {
+  margin-top: 8px;
+  width: 100%;
+}
+@media (max-width: 850px) {
+  .joint-body {
+    grid-template-columns: minmax(0, 1fr) 305px;
+  }
+  .joint-settings section {
+    padding: 14px;
+  }
+  #jointEditor .joint-bar {
+    padding: 9px 12px;
+  }
+  #jointEditor .joint-bar button {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .joint-view {
+    padding: 9px;
+    gap: 6px;
+  }
+}
+@media (max-width: 720px) {
+  #jointEditor {
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .joint-body {
+    grid-template-columns: 100%;
+    grid-template-rows: 55% 45%;
+  }
+  #jointIndex {
+    order: 3;
+    width: 100%;
+    padding: 5px;
+  }
+  #jointEditor .joint-bar h2 {
+    font-size: 16px;
+  }
+  #jointDrawing svg text {
+    font-size: 18px;
+  }
+  .joint-stage {
+    grid-template-rows: minmax(0, 1fr) min(25%, 90px);
+  }
+  #jointReport {
+    padding: 8px 12px;
+  }
+  #jointReport h3 {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  #jointEditor #jointCaption,
+  #jointHoles button {
+    font-size: 11px;
+  }
+  .joint-settings {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .joint-group button,
+  #jointHoles button {
+    min-height: 27px;
+    padding: 4px 8px;
+  }
+  #jointSummary {
+    font-size: 11px;
+  }
+}
+@media (max-height: 620px) {
+  #jointEditor .joint-body {
+    overflow: auto;
+    grid-template-rows: minmax(100%, 400px);
+  }
+}
+@media (max-height: 620px) and (max-width: 720px) {
+  #jointEditor .joint-body:not(.joint-empty) {
+    grid-template-rows: 400px auto;
+  }
+}
