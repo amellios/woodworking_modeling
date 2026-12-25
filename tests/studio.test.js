@@ -67,6 +67,7 @@ test("P03/G04 fractional corners survive export, reload, import and print", asyn
   await p.waitForSelector("#projects option:nth-child(5)", {
     state: "attached",
   });
+  await p.click(".studio-inspector summary");
   const exact = p.locator("#exact");
   await exact.fill("150.5");
   await exact.press("Tab");
@@ -162,6 +163,7 @@ test("W05 copying a cut piece or reverting its radius does not complete a new cu
   assert.ok(copy.b[0].cutFor);
   assert.equal(copy.b[1].cutFor, undefined);
   await p.click('[data-a="choose:1"]');
+  await p.click(".studio-inspector summary");
   for (const radius of ["12", "0"]) {
     await p.fill("#exact", radius);
     await p.press("#exact", "Tab");
@@ -385,4 +387,35 @@ test("C01–05 material groups, rod stock, kerf limits and legacy CSV", async (t
       .allTextContents(),
     ["1", "1", "3"],
   );
+});
+
+test("Shop list combines precuts, responds to kerf and prints part assignments", async (t) => {
+  const p = await open(t, 390);
+  const b = [1200, 1235].map((length, i) => ({
+    ...disc.b[0],
+    id: i + 1,
+    d: [length, 88.9, 38.1],
+    p: [0, 19.05, i * 200],
+    name: "Rail " + (i + 1),
+    material: "Pine",
+  }));
+  await upload(p, { name: "Rails", next: 3, b, links: [] });
+  await p.waitForSelector("#projects option:nth-child(5)", {
+    state: "attached",
+  });
+  await p.click(".cut");
+  const plan = p.locator("#studioPane .shop-plan");
+  assert.match(await plan.innerText(), /1 × 2×4 × 8 ft/);
+  await plan.locator(".shop-line summary").click();
+  assert.match(await plan.innerText(), /0.4 mm spare/);
+  assert.match(await plan.innerText(), /B02 Rail 2/);
+  await p.fill("#studioKerf", "4");
+  await p.press("#studioKerf", "Tab");
+  assert.match(await plan.innerText(), /1 × 2×4 × 10 ft/);
+  await p.selectOption("#shopLength", "8");
+  assert.match(await plan.innerText(), /2 × 2×4 × 6 ft/);
+  assert.ok(await plan.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await p.evaluate(() => (window.print = () => {}));
+  await p.click("[data-studio=print]");
+  assert.match(await p.textContent("#guide .shop-plan"), /B02 Rail 2/);
 });

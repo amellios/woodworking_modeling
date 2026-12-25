@@ -127,6 +127,7 @@ test("G01 copies receive unique IDs and deleting a leg removes its link and asse
 test("G02 exact measurements in inspector, canvas and batch, invalid entry and cancelled handle drag", async (t) => {
   const p = await open(t);
   await blank(p, "Units");
+  await action(p, "measure");
   await enter(p, "#d2", "19.05");
   assert.equal((await project(p)).b[0].d[2], 19.05);
   await p.click('[data-studio="dim:0"]');
@@ -162,6 +163,7 @@ test("G02 exact measurements in inspector, canvas and batch, invalid entry and c
 test("G03–04 local corner values survive rotation and respect adjacent arc limits", async (t) => {
   const p = await open(t);
   await blank(p, "Local corners");
+  await p.click(".studio-inspector summary");
   const dot = p.locator("#c0");
   await dot.hover();
   const start = await dot.boundingBox();
@@ -198,6 +200,7 @@ test("G03–04 local corner values survive rotation and respect adjacent arc lim
 test("G05 rod uses smaller cross-section and undo restores board profile", async (t) => {
   const p = await open(t);
   await blank(p, "Stock");
+  await p.click(".studio-inspector summary");
   for (const [index, value] of [440, 60, 48].entries())
     await enter(p, "#d" + index, value);
   await enter(p, "#exact", 12);
@@ -459,6 +462,7 @@ test("P01/W03 a blank-start bench produces three illustrated stages and an indep
   const p = await open(t, "Audio cabinet");
   const cabinet = await project(p);
   await blank(p, "Simple bench");
+  await p.click(".studio-inspector summary");
   await enter(p, "#name", "Seat");
   for (const [i, value] of [1000, 390, 36].entries())
     await enter(p, "#d" + i, value);
@@ -554,4 +558,98 @@ test("W01–03 cabinet assembly, Workshop and illustrated guide keep the same re
   assert.match(page, /B02/);
   assert.match(page, /B03/);
   assert.doesNotMatch(page, /B05/);
+});
+
+test("Pan moves the camera over a piece and Escape restores editing", async (t) => {
+  const p = await open(t);
+  const before = await project(p);
+  assert.equal(await p.isVisible("#studioDimensions"), false);
+  assert.equal(await p.isVisible("#exact"), false);
+  assert.equal(await p.isVisible(".linkList"), false);
+  await action(p, "collapse");
+  assert.equal(await p.isVisible(".linkList"), true);
+  await action(p, "measure");
+  const handle = p.locator(".studio-handle").first();
+  const start = await handle.boundingBox();
+  const pan = p.locator("[data-studio=pan]");
+  await pan.click();
+  assert.equal(await pan.getAttribute("aria-pressed"), "true");
+  assert.equal(await handle.isVisible(), false);
+  await dragOnCanvas(p, [0.5, 0.35], [0.6, 0.35]);
+  await p.mouse.up();
+  await p.keyboard.press("Escape");
+  assert.equal(await pan.getAttribute("aria-pressed"), "false");
+  const end = await handle.boundingBox();
+  const canvas = await p.locator("#view canvas").boundingBox();
+  assert.ok(Math.abs(end.x - start.x - canvas.width * 0.1) < 2);
+  assert.ok(Math.abs(end.y - start.y) < 2);
+  assert.deepEqual(await project(p), before);
+});
+
+test("Pinch takes over a piece drag without committing a move", async (t) => {
+  const p = await open(t);
+  const before = await project(p);
+  const cdp = await p.context().newCDPSession(p);
+  const { x, y, width, height } = await p.locator("#view canvas").boundingBox();
+  const touch = (type, ...positions) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: positions.map((fraction, id) => ({
+        id,
+        x: x + fraction * width,
+        y: y + 0.35 * height,
+      })),
+    });
+  await touch("touchStart", 0.5);
+  await touch("touchMove", 0.45);
+  await touch("touchStart", 0.45, 0.65);
+  await touch("touchMove", 0.4, 0.7);
+  await touch("touchEnd");
+  await p.waitForFunction(
+    () => parseInt(document.querySelector("#zoom").textContent) > 130,
+  );
+  assert.deepEqual(await project(p), before);
+});
+
+test("Dragging a multi-selection keeps the spacing of unlinked pieces", async (t) => {
+  const p = await open(t, "Snap practice");
+  await action(p, "check:1");
+  await action(p, "check:2");
+  const before = await project(p);
+  await dragOnCanvas(p, [0.73, 0.57], [0.79, 0.57]);
+  await p.mouse.up();
+  const after = await project(p);
+  const offsets = after.b.map((part, index) =>
+    part.p.map((v, axis) => v - before.b[index].p[axis]),
+  );
+  assert.ok(offsets[0].some((v) => Math.abs(v) > 1));
+  assert.ok(
+    offsets[0].every((v, axis) => Math.abs(v - offsets[1][axis]) < 0.001),
+  );
+  await action(p, "undo");
+  assert.deepEqual(await project(p), before);
+});
+
+test("Wheel zoom keeps the model anchored to the pointer", async (t) => {
+  const p = await open(t);
+  await action(p, "measure");
+  const handle = p.locator(".studio-handle").first();
+  const start = await handle.boundingBox();
+  // Offset from the handle so the canvas receives the wheel event.
+  const x = Math.round(start.x - 22);
+  const y = Math.round(start.y - 22);
+  await p.mouse.move(x, y);
+  await p.mouse.wheel(0, -300);
+  await p.waitForFunction(
+    () => document.querySelector("#zoom").textContent === "135%",
+  );
+  const end = await handle.boundingBox();
+  for (const [key, anchor] of [
+    ["x", x],
+    ["y", y],
+  ]) {
+    const distance = start[key] + start.width / 2 - anchor;
+    const expected = anchor + distance * Math.exp(0.3);
+    assert.ok(Math.abs(end[key] + end.width / 2 - expected) < 2);
+  }
 });

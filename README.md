@@ -2,6 +2,23 @@
 
 Model furniture using individual boards and rods in a WebGL 2 browser. **C** opens grouped cuts and **W** opens Workshop. Search Commands for the illustrated assembly guide.
 
+## Navigate the model
+
+- Drag empty space to orbit. Choose **Pan** to drag anywhere, including over furniture. Press **Esc** or select Pan again to return to editing. Right-drag or Alt-drag pans temporarily.
+- Scroll to zoom at the pointer. On a touchscreen, move two fingers together to pan or pinch to zoom. **Fit model** recentres the view.
+- Drag a piece to move it with its attachments. To move separate pieces together, select them with the checkboxes and drag one of them. Hold Shift while starting a drag to move vertically.
+- Use **M** or the ruler to show measurements and resize handles. Expand **Edges & corners** for rounding or **Attachments** for linked pieces.
+
+## Plan a lumber purchase
+
+Open **Cut list → What to buy**. Set the saw kerf, maximum stock length and shop service. Expand each purchase to see its assigned piece IDs, finished dimensions and spare length. **Print / PDF** includes these instructions. Shop settings last for the current session.
+
+Try opening `examples/F-One-2x4.json`. Four 600 mm pine rails need 2,409 mm with three 3 mm kerfs. One nominal 2×4 × 8 ft (actual 2,438.4 × 88.9 × 38.1 mm) leaves 29.4 mm before the final separation cut and trimming.
+
+The planner minimizes purchased volume, breaking ties by board count, separately for each wood species and dowel diameter. It assumes clear, full-length stock from the North American sizes listed in the app. The first dimension runs along the grain. Each blank is crosscut separately and may be ripped or planed to size. **Crosscuts only** requires an exact cross-section. Parts outside the catalog get a custom quote line.
+
+Identical cuts and groups of up to 12 mixed cuts are optimized exactly under those assumptions. Larger mixed groups use an estimated layout. The plan excludes side-by-side nesting, glue-ups, prices, defects and trim allowances. Confirm stock dimensions, service and tolerances with the supplier.
+
 ## Check a room
 
 1. Choose **Audio cabinet** and open **Room** in Design. Choose **Try angled alcove** to place the cabinet 25 mm from W1. The second wall turns 45° for a 135° inside corner.

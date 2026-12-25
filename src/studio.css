@@ -2527,3 +2527,167 @@ body[data-studio-view="workshop"] main {
     max-width: calc(100vw - 252px);
   }
 }
+
+#right .studio-material {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.studio-material select {
+  width: 60%;
+  margin: 0;
+  font-weight: 450;
+}
+.studio-inspector summary {
+  padding: 12px;
+  margin: -12px;
+}
+.studio-inspector[open] summary {
+  margin-bottom: 4px;
+}
+#edgeSummary {
+  float: right;
+  font-weight: 450;
+  color: var(--quiet);
+}
+#studioDimensions {
+  bottom: 74px;
+}
+@media (max-width: 760px) {
+  #studioDimensions {
+    bottom: 60px;
+  }
+  #tools button {
+    min-height: 34px;
+    padding-inline: 7px;
+  }
+}
+
+/* Side panel widths can change independently of the window. */
+#view {
+  container-type: inline-size;
+}
+@container (max-width: 610px) {
+  #tools button span,
+  #modes button svg {
+    display: none;
+  }
+  #modes button {
+    padding-inline: 7px;
+  }
+  #south {
+    top: auto;
+    bottom: 65px;
+  }
+  #studioDimensions small {
+    display: none;
+  }
+}
+@container (max-width: 480px) {
+  #south {
+    bottom: 55px;
+  }
+  #view:has(#studioDimensions:not([hidden])) #south {
+    bottom: 104px;
+  }
+  #modes {
+    left: calc(50% - 13px);
+  }
+}
+@container (max-width: 360px) {
+  #tools button {
+    padding-inline: 5px;
+  }
+  #tools i {
+    margin-inline: 1px;
+  }
+}
+@media (max-width: 360px) {
+  #head {
+    flex-wrap: nowrap;
+    gap: 1px;
+    padding-inline: 5px;
+  }
+  #head #brand {
+    display: none;
+  }
+}
+
+.shop-plan {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+#studioPane .shop-plan h2 {
+  margin-bottom: 3px;
+}
+.shop-plan small {
+  display: block;
+  margin: 4px 0 10px;
+}
+.shop-line {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.shop-line summary,
+.shop-note summary {
+  cursor: pointer;
+}
+.shop-line summary small {
+  padding-left: 15px;
+}
+.shop-options {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px;
+  padding: 12px 0;
+}
+.shop-options :is(input, select) {
+  font-size: 12px;
+  padding-inline: 6px;
+  height: 36px;
+}
+.shop-ticket {
+  font-size: 12px;
+  background: var(--fog);
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+.shop-ticket ul {
+  padding-left: 16px;
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+.shop-bar {
+  display: flex;
+  background: var(--line);
+  border-radius: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.shop-bar i {
+  height: 12px;
+  background: #d89b58;
+  border-right: 1px solid var(--paper);
+}
+.shop-note {
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media print {
+  .shop-plan {
+    padding: 0;
+  }
+  .shop-ticket {
+    background: none;
+    padding: 4px 0;
+  }
+}
