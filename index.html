@@ -2533,6 +2533,170 @@ body[data-studio-view="workshop"] main {
     max-width: calc(100vw - 252px);
   }
 }
+
+#right .studio-material {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.studio-material select {
+  width: 60%;
+  margin: 0;
+  font-weight: 450;
+}
+.studio-inspector summary {
+  padding: 12px;
+  margin: -12px;
+}
+.studio-inspector[open] summary {
+  margin-bottom: 4px;
+}
+#edgeSummary {
+  float: right;
+  font-weight: 450;
+  color: var(--quiet);
+}
+#studioDimensions {
+  bottom: 74px;
+}
+@media (max-width: 760px) {
+  #studioDimensions {
+    bottom: 60px;
+  }
+  #tools button {
+    min-height: 34px;
+    padding-inline: 7px;
+  }
+}
+
+/* Side panel widths can change independently of the window. */
+#view {
+  container-type: inline-size;
+}
+@container (max-width: 610px) {
+  #tools button span,
+  #modes button svg {
+    display: none;
+  }
+  #modes button {
+    padding-inline: 7px;
+  }
+  #south {
+    top: auto;
+    bottom: 65px;
+  }
+  #studioDimensions small {
+    display: none;
+  }
+}
+@container (max-width: 480px) {
+  #south {
+    bottom: 55px;
+  }
+  #view:has(#studioDimensions:not([hidden])) #south {
+    bottom: 104px;
+  }
+  #modes {
+    left: calc(50% - 13px);
+  }
+}
+@container (max-width: 360px) {
+  #tools button {
+    padding-inline: 5px;
+  }
+  #tools i {
+    margin-inline: 1px;
+  }
+}
+@media (max-width: 360px) {
+  #head {
+    flex-wrap: nowrap;
+    gap: 1px;
+    padding-inline: 5px;
+  }
+  #head #brand {
+    display: none;
+  }
+}
+
+.shop-plan {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+#studioPane .shop-plan h2 {
+  margin-bottom: 3px;
+}
+.shop-plan small {
+  display: block;
+  margin: 4px 0 10px;
+}
+.shop-line {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.shop-line summary,
+.shop-note summary {
+  cursor: pointer;
+}
+.shop-line summary small {
+  padding-left: 15px;
+}
+.shop-options {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px;
+  padding: 12px 0;
+}
+.shop-options :is(input, select) {
+  font-size: 12px;
+  padding-inline: 6px;
+  height: 36px;
+}
+.shop-ticket {
+  font-size: 12px;
+  background: var(--fog);
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+.shop-ticket ul {
+  padding-left: 16px;
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+.shop-bar {
+  display: flex;
+  background: var(--line);
+  border-radius: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.shop-bar i {
+  height: 12px;
+  background: #d89b58;
+  border-right: 1px solid var(--paper);
+}
+.shop-note {
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media print {
+  .shop-plan {
+    padding: 0;
+  }
+  .shop-ticket {
+    background: none;
+    padding: 4px 0;
+  }
+}
 </style>
   <style>.joint-report,
 .joint-summary,
@@ -6498,6 +6662,223 @@ globalThis.JointReport = (() => {
     document.body.append(dialog);
     dialog.showModal();
   };
+})();
+</script>
+  <script>// A shop crosscuts each length first, then trims its width and thickness.
+// Dimensions are actual millimetres, with the first axis along the grain.
+(() => {
+  "use strict";
+  const round = (n) => Number(n.toFixed(6));
+  const widths = [
+    [2, 1.5],
+    [3, 2.5],
+    [4, 3.5],
+    [6, 5.5],
+    [8, 7.25],
+    [10, 9.25],
+    [12, 11.25],
+  ];
+  const sections = [1, 2].flatMap((nominal) =>
+    widths.map(([name, inches]) => ({
+      name: nominal + "×" + name,
+      width: round(inches * 25.4),
+      thickness: nominal === 1 ? 19.05 : 38.1,
+    })),
+  );
+  sections.push({ name: "4×4", width: 88.9, thickness: 88.9 });
+
+  function sizes(piece, maxFeet) {
+    const [, w, t] = piece.d;
+    const profiles = piece.rod
+      ? [{ name: "Ø" + w + " mm dowel", width: w, thickness: t }]
+      : sections;
+    const lengths = piece.rod ? [3, 4, 6, 8] : [6, 8, 10, 12, 16];
+    return profiles
+      .flatMap((profile) =>
+        lengths
+          .filter((feet) => feet <= maxFeet)
+          .map((feet) => {
+            const length = round(304.8 * feet);
+            return {
+              ...profile,
+              feet,
+              length,
+              volume: length * profile.width * profile.thickness,
+            };
+          }),
+      )
+      .sort((a, b) => a.volume - b.volume || a.length - b.length);
+  }
+
+  function fits(stock, piece, crosscutsOnly) {
+    if (piece.rod) return true; // Dowels are grouped by exact diameter.
+    const [, w, t] = piece.d;
+    const width = Math.max(w, t),
+      thickness = Math.min(w, t);
+    return crosscutsOnly
+      ? stock.width === width && stock.thickness === thickness
+      : stock.width >= width && stock.thickness >= thickness;
+  }
+
+  // Enumerate feasible subsets on one stick, then partition the group.
+  // Requiring the first remaining part avoids permutations of the same plan.
+  function optimal(parts, catalog, kerf, crosscutsOnly) {
+    const count = 1 << parts.length;
+    const options = new Array(count);
+    const best = [{ volume: 0, sticks: 0 }];
+    for (let mask = 1; mask < count; mask++) {
+      const first = mask & -mask;
+      const piece = parts[Math.log2(first)];
+      const rest = options[mask ^ first];
+      const used = round(piece.d[0] + (rest ? rest.used + kerf : 0));
+      const candidates = (rest ? rest.candidates : catalog).filter(
+        (s) => s.length >= used && fits(s, piece, crosscutsOnly),
+      );
+      const stock = candidates[0];
+      options[mask] = { used, candidates };
+      if (stock) best[mask] = { volume: stock.volume, sticks: 1, subset: mask };
+      for (let sub = (mask - 1) & mask; sub; sub = (sub - 1) & mask) {
+        if (!(sub & first)) continue;
+        const choice = options[sub].candidates[0];
+        if (!choice) continue;
+        const tail = best[mask ^ sub];
+        const volume = choice.volume + tail.volume;
+        const sticks = tail.sticks + 1;
+        const current = best[mask];
+        if (
+          !current ||
+          volume < current.volume - 1e-5 ||
+          (Math.abs(volume - current.volume) < 1e-5 && sticks < current.sticks)
+        )
+          best[mask] = { volume, sticks, subset: sub };
+      }
+    }
+    const plan = [];
+    for (let mask = count - 1; mask;) {
+      const { subset } = best[mask];
+      const { used, candidates } = options[subset];
+      plan.push({
+        stock: candidates[0],
+        used,
+        parts: parts.filter((_, i) => subset & (1 << i)),
+      });
+      mask ^= subset;
+    }
+    return plan;
+  }
+
+  // Repeated cuts only need a count, so even a large batch can be solved exactly.
+  function repeated(parts, catalog, kerf, crosscutsOnly) {
+    const sizes = catalog.filter((s) => fits(s, parts[0], crosscutsOnly));
+    const best = [{ volume: 0, sticks: 0 }];
+    for (let n = 1; n <= parts.length; n++) {
+      for (let qty = 1; qty <= n; qty++) {
+        const used = round(qty * parts[0].d[0] + (qty - 1) * kerf);
+        const stock = sizes.find((s) => s.length >= used);
+        if (!stock) break;
+        const tail = best[n - qty];
+        const volume = stock.volume + tail.volume;
+        const sticks = 1 + tail.sticks;
+        if (
+          !best[n] ||
+          volume < best[n].volume - 1e-5 ||
+          (Math.abs(volume - best[n].volume) < 1e-5 && sticks < best[n].sticks)
+        )
+          best[n] = { volume, sticks, qty, used, stock };
+      }
+    }
+    const plan = [];
+    for (let n = parts.length; n;) {
+      const { qty, used, stock } = best[n];
+      plan.push({ stock, used, parts: parts.slice(n - qty, n) });
+      n -= qty;
+    }
+    return plan.reverse();
+  }
+
+  // Bound interactive work for large groups. Re-evaluate the purchase size
+  // when adding a part, including the option of starting a new board.
+  function greedy(parts, catalog, kerf, crosscutsOnly) {
+    const plan = [];
+    for (const part of [...parts].sort((a, b) => b.d[0] - a.d[0])) {
+      let target,
+        next,
+        cost = Infinity;
+      for (const stick of [...plan, null]) {
+        const used = round(part.d[0] + (stick ? stick.used + kerf : 0));
+        const candidates = (stick?.candidates || catalog).filter(
+          (s) => s.length >= used && fits(s, part, crosscutsOnly),
+        );
+        const stock = candidates[0];
+        if (!stock) continue;
+        const extra = stock.volume - (stick?.stock.volume || 0);
+        if (extra < cost) {
+          cost = extra;
+          target = stick;
+          next = { stock, used, candidates };
+        }
+      }
+      if (!target) {
+        target = { parts: [] };
+        plan.push(target);
+      }
+      Object.assign(target, next);
+      target.parts.push(part);
+    }
+    return plan;
+  }
+
+  function plan(
+    pieces,
+    { kerf = 3, maxFeet = 16, crosscutsOnly = false } = {},
+  ) {
+    const groups = new Map(),
+      orders = [];
+    let approximate = false;
+    for (const piece of pieces) {
+      const material = piece.material || "Unspecified";
+      const key = JSON.stringify([material, piece.rod ? piece.d[1] : null]);
+      if (!groups.has(key)) groups.set(key, { material, parts: [] });
+      groups.get(key).parts.push(piece);
+    }
+    for (const { material, parts } of groups.values()) {
+      const sample = parts[0];
+      const catalog = sizes(sample, maxFeet);
+      const standard = parts.filter((p) => {
+        if (
+          catalog.some((s) => s.length >= p.d[0] && fits(s, p, crosscutsOnly))
+        )
+          return true;
+        orders.push({ material, parts: [p], custom: true, used: p.d[0] });
+        return false;
+      });
+      if (!standard.length) continue;
+      const identical = standard.every((p) =>
+        p.d.every((v, i) => v === standard[0].d[i]),
+      );
+      const solve = identical
+        ? repeated
+        : standard.length > 12
+          ? greedy
+          : optimal;
+      approximate ||= solve === greedy;
+      for (const { stock, used, parts: cuts } of solve(
+        standard,
+        catalog,
+        kerf,
+        crosscutsOnly,
+      ))
+        orders.push({
+          material,
+          stock,
+          used,
+          parts: cuts,
+          remaining: round(stock.length - used),
+        });
+    }
+    return { orders, approximate };
+  }
+  globalThis.StockPlanner = Object.freeze({ plan });
 })();
 </script>
   <script>/*! The MIT License
@@ -33192,18 +33573,25 @@ void main() {
       bd.intersectObjects(e, !1)[0]
     );
   }
-  function H_(i, e, t) {
-    return i.vert
-      ? [0, -t * Ft, 0]
-      : Math.abs(Math.sin(It)) < 0.24
-        ? at(e * Ft, -t * Ft, 0)
-            .applyQuaternion(bn.quaternion)
-            .toArray()
-        : [
-            e * Ft * Math.cos(Ot) + (t * Ft * Math.sin(Ot)) / Math.sin(It),
-            0,
-            -e * Ft * Math.sin(Ot) + (t * Ft * Math.cos(Ot)) / Math.sin(It),
-          ];
+  function dragTranslation(gesture, dx, dy) {
+    const { scale, cameraRotation, pitch, yaw, vert } = gesture;
+    if (vert) return [0, -dy * scale, 0];
+
+    const screenDelta = at(dx * scale, -dy * scale, 0).applyQuaternion(
+      cameraRotation,
+    );
+    const inclination = Math.sin(pitch);
+    const angle = Math.abs(inclination);
+    // Blend into screen-plane motion near a level camera, where mapping
+    // vertical pixels onto the horizontal plane becomes unstable.
+    const horizontalWeight = ia((angle - 0.24) / 0.16, 0, 1);
+    if (!horizontalWeight) return screenDelta.toArray();
+    const horizontalDelta = at(
+      dx * scale * Math.cos(yaw) + (dy * scale * Math.sin(yaw)) / inclination,
+      0,
+      -dx * scale * Math.sin(yaw) + (dy * scale * Math.cos(yaw)) / inclination,
+    );
+    return screenDelta.lerp(horizontalDelta, horizontalWeight).toArray();
   }
   function jr(i, e) {
     return { ...i, p: i.p.map((t, n) => t + e[n]) };
@@ -33274,6 +33662,7 @@ void main() {
         _ = u.map((m, d) => {
           if (d === c)
             return l.p[d] + (Math.sign(h) * (p[d] + f[d])) / 2 - o.p[d];
+          if (i.vert) return t[d];
           let T = m - l.p[d],
             S = (p[d] - f[d]) / 2,
             v = [0, -S, S].sort((C, E) => Math.abs(C - T) - Math.abs(E - T))[0];
@@ -33288,7 +33677,9 @@ void main() {
     return null;
   }
   function Od(i, e) {
-    let t = H_(i, e.clientX - i.x, e.clientY - i.y).map(Math.round);
+    let t = dragTranslation(i, e.clientX - i.x, e.clientY - i.y).map(
+      Math.round,
+    );
     i.snap = _l && !e.ctrlKey && !e.metaKey ? G_(i, e, t) : null;
     let n = i.snap;
     ((i.q = n?.q || t), (i.block = n ? null : Fd(i, i.q)));
@@ -33339,117 +33730,230 @@ void main() {
       ),
       fn());
   }
-  function sh() {
+  function sh(releaseCapture = true) {
     let i = yt;
     return (
       (yt = null),
       (Gs.innerHTML = ""),
       (At.style.cursor = ""),
-      i && At.hasPointerCapture(i.pid) && At.releasePointerCapture(i.pid),
+      releaseCapture &&
+        i &&
+        At.hasPointerCapture(i.pid) &&
+        At.releasePointerCapture(i.pid),
       i
     );
   }
-  function wl() {
-    if (!yt) return;
-    let i = sh();
-    i.list && i.moved && (Lt(), Wt("Move cancelled"));
+  const touchPointers = new Map();
+  let touchNavigation = false;
+  let pinchFrame = null;
+
+  function cancelDrag() {
+    const gesture = sh();
+    if (gesture?.list && gesture.moved) {
+      Lt();
+      Wt("Move cancelled");
+    }
   }
-  At.onpointerdown = (i) => {
-    if (yt) return;
-    let e = studio.view ? null : dh(i, Kt.children)?.object.userData.id;
-    ((yt = {
-      pid: i.pointerId,
-      x: i.clientX,
-      y: i.clientY,
+  function cancelViewportGesture() {
+    cancelDrag();
+    const captured = [...touchPointers.keys()];
+    touchPointers.clear();
+    touchNavigation = false;
+    pinchFrame = null;
+    for (const id of captured) {
+      if (At.hasPointerCapture(id)) At.releasePointerCapture(id);
+    }
+  }
+  function currentPinchFrame() {
+    const [first, second] = touchPointers.values();
+    return {
+      x: (first.x + second.x) / 2,
+      y: (first.y + second.y) / 2,
+      distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)),
+    };
+  }
+  function viewportZoom(zoom, fromX, fromY, toX = fromX, toY = fromY) {
+    const bounds = At.getBoundingClientRect();
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    const nextZoom = ia(zoom, 0.08, 25);
+    const nextScale = (Ft * On) / nextZoom;
+    ti.add(
+      at(
+        (fromX - centerX) * Ft - (toX - centerX) * nextScale,
+        (centerY - fromY) * Ft - (centerY - toY) * nextScale,
+        0,
+      ).applyQuaternion(bn.quaternion),
+    );
+    On = nextZoom;
+    fn();
+  }
+  At.onpointerdown = (event) => {
+    const { pointerId, clientX, clientY, pointerType, button } = event;
+    if (button < 0 || button > 2) return;
+    if (pointerType === "touch") {
+      if (yt && !touchPointers.has(yt.pid)) return;
+      touchPointers.set(pointerId, { x: clientX, y: clientY });
+      if (touchNavigation || touchPointers.size > 1) {
+        // Clear the provisional part drag before navigating with two fingers.
+        // Keep the first finger captured so it can still drive the pinch.
+        const gesture = sh(false);
+        if (gesture?.list && gesture.moved) Lt();
+        touchNavigation = true;
+        if (touchPointers.size >= 2) pinchFrame = currentPinchFrame();
+        At.setPointerCapture(pointerId);
+        return;
+      }
+    }
+    if (yt || touchNavigation) return;
+
+    const pan = studio.panMode || button !== 0 || event.altKey;
+    const partId =
+      pan || studio.view ? null : dh(event, Kt.children)?.object.userData.id;
+    const gesture = (yt = {
+      pid: pointerId,
+      x: clientX,
+      y: clientY,
       yaw: Ot,
       pitch: It,
-      t: ti.clone(),
-      i: e,
-      pan: i.button !== 0 || i.altKey,
-      vert: i.shiftKey,
-    }),
-      At.setPointerCapture(i.pointerId),
-      e &&
-        !yt.pan &&
-        qe === "Design" &&
-        !Fe &&
-        ((yt.list = ji(e)),
-        (yt.others = le.b.filter((t) => !yt.list.includes(t))),
-        (yt.meshes = Kt.children.filter((t) =>
-          yt.others.includes(st(t.userData.id)),
-        ))));
-  };
-  At.oncontextmenu = (i) => i.preventDefault();
-  At.onpointermove = (i) => {
-    if (!yt || yt.pid !== i.pointerId) return;
-    let e = yt,
-      t = i.clientX - e.x,
-      n = i.clientY - e.y;
-    if (!(!e.moved && Math.hypot(t, n) < 4)) {
-      if (((e.moved = !0), (At.style.cursor = "grabbing"), e.list)) {
-        Od(e, i);
-        return;
-      }
-      (e.pan
-        ? ti
-            .copy(e.t)
-            .add(at(-t * Ft, n * Ft, 0).applyQuaternion(bn.quaternion))
-        : ((Ot = e.yaw - t * 0.009),
-          (It = ia(e.pitch + n * 0.009, -1.57, 1.57)),
-          (uh = "Orbit"),
-          (j("cam").value = "Orbit")),
-        fn());
+      target: ti.clone(),
+      scale: Ft,
+      cameraRotation: bn.quaternion.clone(),
+      i: partId,
+      pan,
+      vert: event.shiftKey,
+      threshold: pointerType === "touch" ? 8 : 4,
+    });
+    At.setPointerCapture(pointerId);
+    if (partId && qe === "Design" && !Fe) {
+      gesture.selection = mt.has(partId) && mt.size > 1 ? [...mt] : null;
+      const parts = new Set((gesture.selection || [partId]).flatMap(ji));
+      gesture.list = [...parts];
+      gesture.others = le.b.filter((part) => !parts.has(part));
+      gesture.meshes = Kt.children.filter(
+        (mesh) => !parts.has(st(mesh.userData.id)),
+      );
     }
   };
-  At.onpointerup = (i) => {
-    if (!yt || yt.pid !== i.pointerId) return;
-    let e = yt;
-    if (e.list && e.moved) {
-      if ((Od(e, i), sh(), e.block)) {
-        (Lt(), Wt("Move cancelled. The pieces would overlap."));
+  At.oncontextmenu = (event) => event.preventDefault();
+  At.onpointermove = (event) => {
+    const { pointerId, clientX, clientY } = event;
+    if (touchPointers.has(pointerId)) {
+      touchPointers.set(pointerId, { x: clientX, y: clientY });
+      if (touchNavigation) {
+        if (pinchFrame) {
+          const next = currentPinchFrame();
+          viewportZoom(
+            (On * next.distance) / pinchFrame.distance,
+            pinchFrame.x,
+            pinchFrame.y,
+            next.x,
+            next.y,
+          );
+          pinchFrame = next;
+        }
         return;
       }
-      if (
-        (Jt(),
-        lh(e.list, e.q),
-        (Ve = e.i),
-        mt.clear(),
-        (pt = [0, 1, 2, 3]),
-        e.snap)
-      ) {
-        let { a: t, t: n, dir: s } = e.snap;
-        (le.links.push([t.id, n.id, s]), Wt(t.name + " attached to " + n.name));
+    }
+    const gesture = yt;
+    if (!gesture || gesture.pid !== pointerId) return;
+    const dx = clientX - gesture.x;
+    const dy = clientY - gesture.y;
+    if (!gesture.moved && Math.hypot(dx, dy) < gesture.threshold) return;
+
+    gesture.moved = true;
+    At.style.cursor = "grabbing";
+    if (gesture.list) {
+      Od(gesture, event);
+      return;
+    }
+    if (gesture.pan) {
+      ti.copy(gesture.target).add(
+        at(-dx * gesture.scale, dy * gesture.scale, 0).applyQuaternion(
+          gesture.cameraRotation,
+        ),
+      );
+    } else {
+      Ot = gesture.yaw - dx * 0.009;
+      It = ia(gesture.pitch + dy * 0.009, -1.57079, 1.57079);
+      uh = "Orbit";
+      j("cam").value = "Orbit";
+    }
+    fn();
+  };
+  function finishTouch(pointerId) {
+    if (!touchPointers.delete(pointerId) || !touchNavigation) return false;
+    pinchFrame = touchPointers.size >= 2 ? currentPinchFrame() : null;
+    if (!touchPointers.size) touchNavigation = false;
+    return true;
+  }
+  At.onpointerup = (event) => {
+    if (finishTouch(event.pointerId)) return;
+    const gesture = yt;
+    if (!gesture || gesture.pid !== event.pointerId) return;
+    if (gesture.list && gesture.moved) {
+      Od(gesture, event);
+      sh();
+      if (gesture.block) {
+        Lt();
+        Wt("Move cancelled. The pieces would overlap.");
+        return;
+      }
+      if (gesture.snap || gesture.q.some((offset) => offset !== 0)) {
+        Jt();
+        lh(gesture.list, gesture.q);
+      }
+      Ve = gesture.i;
+      if (!gesture.selection) mt.clear();
+      pt = [0, 1, 2, 3];
+      if (gesture.snap) {
+        const { a: part, t: target, dir } = gesture.snap;
+        le.links.push([part.id, target.id, dir]);
+        Wt(part.name + " attached to " + target.name);
       }
       Lt();
       return;
     }
-    (sh(),
-      !e.moved &&
-        e.i &&
-        qe === "Design" &&
-        !e.pan &&
-        (Fe
-          ? e.i !== Ve && Ml(e.i)
-          : i.ctrlKey || i.metaKey || i.shiftKey
-            ? ch(e.i)
-            : gh(e.i)));
+    sh();
+    if (!gesture.moved && gesture.i && qe === "Design" && !gesture.pan) {
+      if (Fe) {
+        if (gesture.i !== Ve) Ml(gesture.i);
+      } else if (event.ctrlKey || event.metaKey || event.shiftKey) {
+        ch(gesture.i);
+      } else {
+        gh(gesture.i);
+      }
+    }
   };
-  At.onpointercancel = wl;
-  At.onlostpointercapture = wl;
-  window.addEventListener("blur", wl);
+  function cancelPointerGesture(event) {
+    if (finishTouch(event.pointerId)) return;
+    if (yt?.pid === event.pointerId) cancelDrag();
+  }
+  At.onpointercancel = cancelPointerGesture;
+  At.onlostpointercapture = cancelPointerGesture;
+  window.addEventListener("blur", cancelViewportGesture);
   window.addEventListener(
     "keydown",
-    (i) => {
-      yt &&
-        (i.key === "Escape" && wl(),
-        i.key !== "Control" && i.key !== "Meta" && i.preventDefault(),
-        i.stopImmediatePropagation());
+    (event) => {
+      if (!yt && !touchNavigation) return;
+      if (event.key === "Escape") cancelViewportGesture();
+      if (!["Control", "Meta", "Shift", "Alt"].includes(event.key)) {
+        event.preventDefault();
+      }
+      event.stopImmediatePropagation();
     },
-    !0,
+    true,
   );
-  At.onwheel = (i) => {
-    (i.preventDefault(),
-      yt || ((On = ia(On * Math.exp(-i.deltaY * 0.001), 0.08, 25)), fn()));
+  At.onwheel = (event) => {
+    event.preventDefault();
+    if (yt || touchNavigation) return;
+    const unit =
+      event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? At.clientHeight : 1;
+    viewportZoom(
+      On * Math.exp(-event.deltaY * unit * 0.001),
+      event.clientX,
+      event.clientY,
+    );
   };
   function fh(i) {
     ((uh = i),
@@ -33490,6 +33994,7 @@ void main() {
     board: "M2 13l13-8 7 4-13 8zM2 13v3l7 4 13-8V9M9 17v3",
     rod: "M3 14L15 4c4-2 9 4 5 7L8 21c-4 2-9-5-5-7zM3 14c4-2 9 5 5 7",
     more: "M5 12h.1M12 12h.1M19 12h.1",
+    hand: "M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-4-1-6-4l-3-5c-1-2 1-3 2-2l2 2",
     ruler: "M2 16L16 2l6 6L8 22zM6 12l3 3m1-7 2 2m2-6 3 3",
     grid: "M3 8h18M3 16h18M8 3v18M16 3v18",
     snap: "M4 4h6v9a2 2 0 0 0 4 0V4h6v9a8 8 0 1 1-16 0zM4 8h6m4 0h6",
@@ -33510,10 +34015,10 @@ void main() {
   });
   var X_ = /Mac|iPhone|iPad/.test(navigator.platform),
     xi = X_ ? "\u2318" : "Ctrl",
-    xl = !0,
+    xl = false,
     vl = !0,
     Yi = !1,
-    yl = !1,
+    yl = true,
     Fn = !1;
   try {
     Fn = localStorage.getItem("ww-night") === "true";
@@ -33703,7 +34208,7 @@ void main() {
           "",
           "ruler",
           xl ? "active" : "",
-          "Overall dimensions",
+          "Show dimensions and resize handles",
           qe !== "Design",
         ) +
         Le("grid", "", "grid", vl ? "active" : "", "Floor grid") +
@@ -33730,10 +34235,7 @@ void main() {
       (j("cam").onchange = (i) => {
         (fh(i.target.value), i.target.blur());
       }),
-      (j("hint").innerHTML = Fe
-        ? "Select another piece to change the target"
-        : Mi("mouse", 14) +
-          "<span>Drag to orbit</span><span>Scroll to zoom</span><span>Right-drag to pan</span>"),
+      (j("hint").innerHTML = zd()),
       (j("tray").className = qe === "Design" ? "rest" : ""),
       (j("tray").innerHTML =
         qe === "Exploded"
@@ -33817,7 +34319,7 @@ void main() {
     ["Inspect", "following", "Next piece or step", "\u2192", "next"],
     ["View", "fit", "Fit model", "F", "fit"],
     ["View", "focus", "Focus mode", "Space", "focus"],
-    ["View", "measure", "Overall dimensions", "M", "ruler"],
+    ["View", "measure", "Show dimensions and resize handles", "M", "ruler"],
     ["View", "grid", "Floor grid", "G", "grid"],
     ["View", "theme", "Toggle theme", "T", "moon"],
     ["View", "in", "Zoom in", "+", "add"],
@@ -33895,7 +34397,7 @@ void main() {
         i +
         '</div><div class="row between mt"><small>' +
         xi +
-        " + click selects multiple pieces.</small>" +
+        " + click selects multiple pieces. Shift + drag moves a piece vertically.</small>" +
         Le("commands", "Find a command", "search") +
         "</div>",
     );
@@ -34026,6 +34528,7 @@ void main() {
     )
       return;
     if (t === "Escape") {
+      if (studio.panMode) return togglePan();
       Fe ? gi("cancel") : Yi ? gi("focus") : mt.size && gi("single");
       return;
     }
@@ -34131,14 +34634,20 @@ void main() {
     (t || n) && fn();
   }
   function zd() {
-    return Fe
-      ? "Select another piece to change the target"
-      : Mi("mouse", 14) +
-          "<span>Drag to orbit</span><span>Scroll to zoom</span><span>Right-drag to pan</span>";
+    if (studio.panMode)
+      return "<span>Drag anywhere to pan</span><span>Esc to exit</span>";
+    if (Fe) return "Select another piece to change the target";
+    return (
+      Mi("mouse", 14) +
+      (matchMedia("(pointer: coarse)").matches
+        ? "<span>Drag empty space to orbit</span><span>Two fingers to pan or pinch</span>"
+        : "<span>Drag empty space to orbit</span><span>Scroll to zoom</span><span>Right-drag to pan</span>")
+    );
   }
   function kd(i) {
     return (
       !studio.view &&
+      !studio.panMode &&
       i.pointerType === "mouse" &&
       !yt &&
       !Fe &&
@@ -34486,7 +34995,13 @@ void main() {
     return Math.max(0, Number(limit.toPrecision(14)));
   }
   var Xr;
+  function edgeSummary(piece) {
+    const [radius] = piece.r;
+    if (!piece.r.every((r) => r === radius)) return "Mixed radii";
+    return radius ? `R${radius} mm` : "Square";
+  }
   function yi() {
+    if (j("edgeSummary")) j("edgeSummary").textContent = edgeSummary(pn());
     queueMicrotask(sa);
     let i = pn(),
       e = Math.min(224 / i.d[0], 112 / i.d[1]),
@@ -35109,11 +35624,11 @@ void main() {
         return Xs(
           "Workspace guide",
           `<p><b>Start a design.</b> Press N for a blank project or select an example in the header. Press / to search Commands. Save file downloads a JSON copy. Open project file adds a separate project. Local saves stay in this browser.</p>
-          <p><b>Shape a piece.</b> Add a board or rod. Geometry accepts millimetres and explicit inches or feet, including 3/4 in. Select corners before changing a radius. Corner names follow the unrotated board. Check matching pieces to edit together. Blank batch fields stay unchanged.</p>
+          <p><b>Shape a piece.</b> Add a board or rod. Geometry accepts millimetres and explicit inches or feet, including 3/4 in. Open Edges &amp; corners to change a radius. Press M to show measurements and resize handles. Corner names follow the unrotated board. Check matching pieces to edit together. Blank batch fields stay unchanged.</p>
           <p><b>Move and attach.</b> Y is height and positive Z faces forward. Drag a loose piece to a flat face. The target turns blue and the moving part turns green. Release to attach or press Esc to cancel. Rods attach at their ends. Use Connections for exact offsets. Transform moves linked pieces together and can rotate them around the selected centre.</p>
-          <p><b>Inspect the space.</b> Drag empty space to orbit, right-drag to pan and scroll to zoom. In Room, try the angled alcove. Choose a wall, enter a gap and align the furniture. Apply keeps the placement separate from the cut list.</p>
+          <p><b>Inspect the space.</b> Drag empty space to orbit. Choose Pan to drag anywhere, or right-drag to pan temporarily. Scroll to zoom at the pointer. On touchscreens, use two fingers to pan or pinch. In Room, try the angled alcove. Choose a wall, enter a gap and align the furniture. Apply keeps the placement separate from the cut list.</p>
           <p><b>Plan drilling.</b> Search Commands for New joinery example. In Joinery, choose two touching boards and review each hole in Section and Pattern. A Review result means that some assumptions still need checking. Confirm dimensions, hardware, tool access and strength before building.</p>
-          <p><b>Prepare the workshop.</b> Use Assembly to reorder pieces. Press C for grouped cuts and printing. Press W for the per-piece checklist and stage instructions. Transfer a saved JSON copy to another device and return the updated file before resuming here.</p>`,
+          <p><b>Prepare the workshop.</b> Use Assembly to reorder pieces. Press C to see what to buy. Expand each stock size for the shop cuts. Set kerf, maximum length and milling service before printing. Press W for the per-piece checklist and stage instructions. Transfer a saved JSON copy to another device and return the updated file before resuming here.</p>`,
         );
       case "snap":
         ((_l = !_l), vi());
@@ -35427,9 +35942,12 @@ void main() {
     selected: "",
     side: { left: false, right: false },
     groupOpen: true,
-    radiusOpen: true,
+    radiusOpen: false,
+    panMode: false,
     filter: "",
     kerf: 3,
+    maxFeet: 16,
+    crosscutsOnly: false,
     workshopTab: "cuts",
     workshopPiece: null,
     step: 0,
@@ -35510,6 +36028,72 @@ void main() {
       piece.cutFor === JSON.stringify([piece.d, piece.r, studioMaterial(piece)])
     );
   }
+  function shoppingList(print = false) {
+    const { orders, approximate } = StockPlanner.plan(le.b, studio);
+    const purchases = new Map();
+    for (const order of orders) {
+      const { stock, material, parts } = order;
+      const label = stock
+        ? stock.name + " × " + stock.feet + " ft"
+        : "Custom " +
+          (parts[0].rod ? "dowel" : "blank") +
+          " · " +
+          Ys(parts[0]) +
+          " mm";
+      const key = material + "|" + label;
+      if (!purchases.has(key))
+        purchases.set(key, { label, material, stock, boards: [] });
+      purchases.get(key).boards.push(order);
+    }
+    const options = print
+      ? ""
+      : `<div class="shop-options">
+      <label>Saw kerf (mm)<input id="studioKerf" type="number" min="0" max="25" step="0.1" value="${studio.kerf}"></label>
+      <label>Max stock length<select id="shopLength">${[6, 8, 10, 12, 16].map((n) => qr(n, n + " ft", studio.maxFeet)).join("")}</select></label>
+      <label>Shop service<select id="shopService">${qr("mill", "Rip & plane", !studio.crosscutsOnly ? "mill" : "")}${qr("cross", "Crosscuts only", studio.crosscutsOnly ? "cross" : "")}</select></label>
+      </div>`;
+    const lines = [...purchases.values()]
+      .map(({ label, material, stock, boards }) => {
+        const actual = stock
+          ? `Actual ${stock.length} × ${boards[0].parts[0].rod ? "Ø" + stock.width : stock.width + " × " + stock.thickness} mm`
+          : "Ask for a cut-to-size quote";
+        const title = `<b>${boards.length} × ${bt(label)}</b> · ${bt(material)}<small>${actual}</small>`;
+        const cuts = boards
+          .map(({ parts, remaining, used }, index) => {
+            const instructions = parts
+              .map((p) => {
+                const trim = [];
+                if (stock && !p.rod) {
+                  const [, w, t] = p.d;
+                  if (Math.max(w, t) < stock.width)
+                    trim.push("rip to " + Math.max(w, t) + " mm");
+                  if (Math.min(w, t) < stock.thickness)
+                    trim.push("plane to " + Math.min(w, t) + " mm");
+                }
+                return `<li><b>${Nn(p.id)}</b> ${bt(p.name)} · ${Ys(p)} mm${trim.length ? " · " + trim.join(", ") : ""}</li>`;
+              })
+              .join("");
+            const bar =
+              stock && !print
+                ? `<div class="shop-bar" aria-hidden="true">${parts.map((p) => `<i style="width:${(100 * p.d[0]) / stock.length}%"></i>`).join("")}</div>`
+                : "";
+            return `<div class="shop-ticket"><b>${stock ? "Stock" : "Blank"} ${index + 1}</b>${stock ? ` · ${used} mm used · ${remaining} mm spare` : ""}${bar}<ul>${instructions}</ul></div>`;
+          })
+          .join("");
+        return print
+          ? `<div>${title}${cuts}</div>`
+          : `<details class="shop-line"><summary>${title}</summary>${cuts}</details>`;
+      })
+      .join("");
+    const note = `${approximate ? "Estimated layout for large mixed groups." : "Minimum stock volume, then fewest boards."} Crosscut first, one blank per length. ${studio.kerf} mm kerf between pieces. Spare length is before final separation and end trimming. Confirm actual sizes, milling and availability with the shop.`;
+    const catalog = `Nominal 1× and 2× lumber in widths 2, 3, 4, 6, 8, 10 and 12, plus 4×4. Lengths 6, 8, 10, 12 and 16 ft. Dowels at the specified diameter in 3, 4, 6 or 8 ft lengths. Limit ${studio.maxFeet} ft. ${studio.crosscutsOnly ? "Exact sections only." : "Ripping and planing allowed."} No side-by-side cuts, glue-ups, defects or price estimates.`;
+    if (print)
+      return `<div class="shop-plan"><h2>Shopping list</h2>${lines}<p>${note} ${catalog}</p></div>`;
+    return `<section class="studio-card shop-plan">
+      <h2>What to buy</h2><small>Whole project · Expand an item for shop cuts</small>
+      ${lines}${options}
+      <details class="shop-note"><summary>${approximate ? "Estimated layout · " : ""}Stock sizes & assumptions</summary><p>${note}</p><p>${catalog}</p></details></section>`;
+  }
   function renderCutList() {
     const groups = cutGroups();
     const group =
@@ -35534,8 +36118,7 @@ void main() {
       const total = studioRound(
         group.length * selected.d[0] + (group.length - 1) * studio.kerf,
       );
-      stock = `<label>Saw kerf (mm)<input id="studioKerf" type="number" min="0" max="25" step="0.1" value="${studio.kerf}"></label>
-      <div class="studio-stick" aria-hidden="true">${group
+      stock = `<div class="studio-stick" aria-hidden="true">${group
         .slice(0, 16)
         .map(() => "<div></div>")
         .join("")}</div>
@@ -35553,8 +36136,8 @@ void main() {
     <div class="row"><button data-a="csv" ${disabled} title="One row per piece. Excludes material and hardware.">CSV</button><button data-studio="guide" ${disabled}>Assembly guide</button><button class="main" data-studio="print" ${disabled}>Print / PDF</button></div></div>
     ${
       groups.length
-        ? `<div class="studio-card studio-scroll"><table><thead><tr><th>Part</th><th>Qty</th><th>Dimensions (mm)</th><th>Material</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <section class="studio-card studio-stock"><h2>Stock layout</h2>${stock}</section>`
+        ? `${shoppingList()}<div class="studio-card studio-scroll"><table><thead><tr><th>Part</th><th>Qty</th><th>Dimensions (mm)</th><th>Material</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <section class="studio-card studio-stock"><h2>Selected cut</h2>${stock}</section>`
         : "<p>Add a board or rod in Design to create a cut list.</p>"
     }
     ${JointReport.html(jointResults())}
@@ -35562,6 +36145,16 @@ void main() {
     <details class="studio-card studio-stock"><summary>Design checks · ${issues.length} geometry issues</summary>
       <p>${issues.length ? issues.map(bt).join("<br>") : "No overlaps or lost attachment contacts detected."}</p>
       <small>Geometry checks cover overlap and contact. Review joinery and load capacity before building.</small></details>`;
+    for (const id of ["shopLength", "shopService"]) {
+      const control = j(id);
+      if (control)
+        control.onchange = () => {
+          if (id === "shopLength") studio.maxFeet = Number(control.value);
+          else studio.crosscutsOnly = control.value === "cross";
+          renderCutList();
+          j(id).focus();
+        };
+    }
     const kerf = j("studioKerf");
     if (kerf)
       kerf.onchange = () => {
@@ -35639,6 +36232,7 @@ void main() {
         bt(le.name) +
         " · Cut list</h1>" +
         Hd(true) +
+        shoppingList(true) +
         "<h2>Grouped quantities</h2><ul>" +
         cutGroups()
           .map(
@@ -35678,6 +36272,7 @@ void main() {
     const action = event.target.closest("[data-studio]");
     if (!action) return;
     const [name, id] = action.dataset.studio.split(":");
+    if (name === "pan") return togglePan();
     if (name === "design") return showStudio("");
     if (name === "cutlist") return showStudio("cuts");
     if (name === "workshop") return showStudio("workshop");
@@ -35764,12 +36359,31 @@ void main() {
       .querySelector(".cut")
       ?.insertAdjacentHTML(
         "beforebegin",
-        '<button data-studio="widths" class="panel-launch">Panels</button><button data-studio="workshop">Workshop</button>',
+        '<button data-studio="widths" class="panel-launch bare" aria-label="Panels" title="Adjust side panels">' +
+          Mi("controls", 17) +
+          '</button><button data-studio="workshop">Workshop</button>',
       );
   };
+  function togglePan() {
+    studio.panMode = !studio.panMode;
+    vi();
+    fn();
+    j("tools").querySelector("[data-studio=pan]")?.focus();
+  }
   const studioModes = vi;
   vi = function () {
+    if (studio.view || Fe || qe !== "Design") studio.panMode = false;
     studioModes();
+    if (!studio.view && qe === "Design" && !Fe) {
+      j("tools").insertAdjacentHTML(
+        "afterbegin",
+        `<button data-studio="pan" aria-pressed="${studio.panMode}" class="${studio.panMode ? "active" : ""}" title="Pan the view (Esc to exit)" aria-label="Pan the view">${Mi("hand", 17)}<span>Pan</span></button><i></i>`,
+      );
+    }
+    for (const button of j("tools").querySelectorAll(
+      "[data-a=measure], [data-a=grid], [data-a=snap]",
+    ))
+      button.setAttribute("aria-pressed", button.classList.contains("active"));
     if (!studio.view && qe === "Design" && !Fe) {
       j("modes").insertAdjacentHTML(
         "beforeend",
@@ -35900,6 +36514,7 @@ void main() {
   const resetStudio = mh;
   mh = function () {
     studio.view = "";
+    studio.panMode = false;
     studio.selected = "";
     studio.workshopPiece = null;
     studio.step = 0;
@@ -35923,6 +36538,7 @@ void main() {
   Ws = function () {
     studioTree();
     if (qe !== "Design" || Fe) return;
+    j("left").querySelector(".linkTitle").setAttribute("aria-expanded", !yl);
     const list = j("left").querySelector(".parts");
     const search = document.createElement("input");
     search.type = "search";
@@ -35981,22 +36597,22 @@ void main() {
       const edges = document.createElement("details");
       edges.className = "studio-card studio-inspector";
       edges.open = studio.radiusOpen;
-      edges.innerHTML = "<summary>Edges</summary>";
+      edges.innerHTML = `<summary>Edges &amp; corners <small id="edgeSummary"></small></summary>`;
+      edges.querySelector("small").textContent = edgeSummary(piece);
       edges.ontoggle = () => {
         studio.radiusOpen = edges.open;
       };
       while (hr.nextSibling) edges.append(hr.nextSibling);
       hr.replaceWith(edges);
     }
-    const material = document.createElement("details");
-    material.className = "studio-card studio-inspector";
-    material.open = true;
+    const material = document.createElement("label");
+    material.className = "studio-material";
     material.innerHTML =
-      '<summary>Material</summary><label>Wood species<select id="studioMaterial">' +
+      'Material<select id="studioMaterial">' +
       Object.keys(studio.materials)
         .map((name) => qr(name, name, studioMaterial(piece)))
         .join("") +
-      "</select></label>";
+      "</select>";
     if (hr) detail.querySelector("details").before(material);
     else detail.append(material);
     j("studioMaterial").onchange = (event) => {
@@ -36110,6 +36726,7 @@ void main() {
   J_ = function (width, height) {
     studioOverlay(width, height);
     const layer = j("studioHandles");
+    layer.hidden = studio.panMode;
     if (studioResize) return;
     layer.replaceChildren();
     const piece = pn();
