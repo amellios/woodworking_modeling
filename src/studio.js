@@ -26522,7 +26522,9 @@ void main() {
   function V_() {
     let i = Fe?.boards || le.b;
     if (qe === "Steps") return i.slice(0, Mt + 1);
-    if (qe === "Design") return i.filter((n) => !$t.has(n.id));
+    // A hidden board still belongs in the cut list and its 3D preview.
+    if (qe === "Design")
+      return studio.view === "cuts" ? i : i.filter((n) => !$t.has(n.id));
     let e = Kr(i).getCenter(at()),
       t = Kr(i).getSize(at()).length();
     return i.map((n, s) => {
@@ -27141,14 +27143,22 @@ void main() {
     Fn = localStorage.getItem("ww-night") === "true";
   } catch {}
   document.body.classList.toggle("night", Fn);
-  var q_ =
-      '<svg width="31" height="31" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 8 16 1l15 7-6 3-9-4.2-9 4.2zM1 11l6 3v7l3 1.5v-10l6-2.8 6 2.8v10l3-1.5v-7l6-3v13l-12 6v-14l-3-1.4-3 1.4v14L1 24z"/></svg>',
-    Zi = (i) => "<kbd>" + bt(i) + "</kbd>";
+  const collectionLogo =
+    '<svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor"><path d="M0 4H6L12 24H6ZM10 4H16L22 24H16ZM20 4H28L25 15H23Z"/></svg>';
+  const Zi = (i) => "<kbd>" + bt(i) + "</kbd>";
   function ph() {
-    ((j("head").innerHTML =
-      '<div id="brand" class="row">' +
-      q_ +
-      '<span>Woodworks</span></div><i class="divider"></i><div class="project row"><span class="ell">' +
+    j("head").innerHTML =
+      '<button id="brand" type="button" class="row" data-collection-action="projects" aria-label="Woodworks projects">' +
+      collectionLogo +
+      '<span>Woodworks</span></button>' +
+      '<nav aria-label="Workspace" class="collection-navigation">' +
+      '<button type="button" data-collection-action="projects">Projects</button>' +
+      (studio.view === "cuts"
+        ? '<button type="button" data-a="mode:Design">Design</button>'
+        : '<button type="button" data-collection-action="design">Design</button>') +
+      '<button type="button" data-collection-action="planning">Planning</button>' +
+      '<button type="button" data-studio="workshop">Workshop</button></nav>' +
+      '<div class="collection-header-tools row"><div class="project row"><span class="ell">' +
       bt(le.name) +
       "</span>" +
       Mi("chev", 14) +
@@ -27156,35 +27166,20 @@ void main() {
       Bt.projects.map((i, e) => qr(e, i.name, Bt.at)).join("") +
       "</select></div>" +
       Le("projectMenu", "", "more", "bare dots", "Project actions") +
-      '<span id="state" role="status"></span><i class="spacer"></i><div class="row history">' +
+      '<span id="state" role="status"></span><div class="row history">' +
       Le("undo", "", "undo", "bare", "Undo", !_i.length) +
       Le("redo", "", "redo", "bare", "Redo", !Vs.length) +
-      '</div><i class="divider"></i>' +
-      Le(
-        "commands",
-        "<span>Commands</span>" + Zi("/"),
-        "search",
-        "commands",
-        "Search commands",
-      ) +
+      "</div>" +
+      Le("commands", "", "search", "commands", "Search commands") +
       Le("open", "", "open", "bare fileOpen", "Open project file") +
-      Le(
-        "save",
-        "<span>Save file</span>",
-        "save",
-        "fileSave",
-        "Save project file",
-      ) +
-      Le(
-        "cut",
-        "<span>Cut list</span>",
-        "list",
-        "main cut",
-        "Cut list and print",
-      )),
-      (j("projects").onchange = (i) => {
-        ((Bt.at = +i.target.value), mh(), j("projects").blur());
-      }));
+      Le("save", "<span>Save file</span>", "save", "fileSave", "Save project file") +
+      Le("cut", "<span>Cut list</span>", "list", "main cut", "Cut list and print") +
+      "</div>";
+    j("projects").onchange = (event) => {
+      Bt.at = Number(event.target.value);
+      mh();
+      j("projects").blur();
+    };
   }
   function Ws() {
     let i = qe === "Design" && !Fe;
@@ -27603,6 +27598,8 @@ void main() {
       Xr ||
       i.defaultPrevented ||
       j("studioPanels").open ||
+      j("collectionBuilder")?.open ||
+      j("cutPreview").open ||
       j("roomEditor")?.open ||
       j("jointEditor")?.open
     )
@@ -28515,99 +28512,116 @@ void main() {
   }
   let printJoints;
   function assemblyGuide(warning, results) {
+    const rendererState = [qe, Mt, Ot, It, On, ti.clone(), $r, Fe];
+    const stage = j("stage");
+    const offscreen = !Ji.clientWidth || !Ji.clientHeight;
+    const rendererSize = offscreen ? es.getSize(new me()) : null;
     printJoints = results;
-    let i = [qe, Mt, Ot, It, On, ti.clone(), $r, Fe];
-    ((qe = "Steps"), (Fe = null), (Ot = 0.58), (It = 0.39));
-    let e = bt(le.name);
-    ((j("guide").innerHTML =
-      warning +
-      "<div class=label>Woodworks &nbsp; / &nbsp; Assembly guide</div><h1>" +
-      e +
-      " \xB7 Cut list</h1><p class=intro>" +
-      le.b.length +
-      " pieces &nbsp; / &nbsp; " +
-      le.links.length +
-      " connections &nbsp; / &nbsp; " +
-      le.b.length +
-      " stages</p>" +
-      Hd(!0) +
-      JointReport.html(results) +
-      "<p class=sub>Face views are scaled individually. Use the dimensions shown. Blue identifies the board added at each stage. Grey shows earlier pieces. Review the assembly order, fit and joinery before building.</p>" +
-      le.b
-        .map((t, n) => {
-          ((Mt = n),
-            Bn(!0),
-            (ei.visible = !1),
-            (Hs.visible = !1),
-            (Qi.visible = !1),
-            es.render(Zs, bn));
-          let s = le.links
-            .filter(([r, a]) => r === t.id || a === t.id)
-            .map(([r, a, o]) => [r === t.id ? a : r, r === t.id ? o : -o])
-            .filter(([r]) => le.b.indexOf(st(r)) < n)
-            .map(
-              ([r, a]) =>
-                ta.find((o) => o[0] === a)[1] +
-                " \xB7 " +
-                Nn(r) +
-                " " +
-                bt(st(r).name),
-            );
-          return (
-            (n % 3 === 0
-              ? "<div class=sheet><div class=label>Woodworks &nbsp; / &nbsp; " +
-                e +
-                "</div><h2>" +
-                (warning ? '<span class="draft-label">Draft · </span>' : "") +
-                "Assembly sequence</h2>"
-              : "") +
-            '<section><img src="' +
-            At.toDataURL() +
-            '"><div><div class=label>Stage ' +
-            (n + 1) +
-            " of " +
-            le.b.length +
-            "</div><h3>" +
-            Nn(t.id) +
-            " \xB7 " +
-            bt(t.name) +
-            "</h3><p>" +
-            Ys(t) +
-            " mm · " +
-            studioMaterial(t) +
-            "</p><p>" +
-            (s.join("<br>") ||
-              (n === 0 ? "Starting piece" : "Position as shown")) +
-            "</p><small>Centre XYZ (mm)<br>" +
-            t.p.map((r) => +r.toFixed(2)).join(" / ") +
-            "</small>" +
-            results
-              .filter((r) => r.stage === n + 1)
+    try {
+      if (offscreen) {
+        stage.classList.add("collection-guide-capture");
+        es.setSize(Ji.clientWidth, Ji.clientHeight, false);
+      }
+      qe = "Steps";
+      Fe = null;
+      Ot = 0.58;
+      It = 0.39;
+      const e = bt(le.name);
+      j("guide").innerHTML =
+        warning +
+        "<div class=label>Woodworks &nbsp; / &nbsp; Assembly guide</div><h1>" +
+        e +
+        " \xB7 Cut list</h1><p class=intro>" +
+        le.b.length +
+        " pieces &nbsp; / &nbsp; " +
+        le.links.length +
+        " connections &nbsp; / &nbsp; " +
+        le.b.length +
+        " stages</p>" +
+        Hd(!0) +
+        JointReport.html(results) +
+        "<p class=sub>Face views are scaled individually. Use the dimensions shown. Blue identifies the board added at each stage. Grey shows earlier pieces. Review the assembly order, fit and joinery before building.</p>" +
+        le.b
+          .map((t, n) => {
+            ((Mt = n),
+              Bn(!0),
+              (ei.visible = !1),
+              (Hs.visible = !1),
+              (Qi.visible = !1),
+              es.render(Zs, bn));
+            let s = le.links
+              .filter(([r, a]) => r === t.id || a === t.id)
+              .map(([r, a, o]) => [r === t.id ? a : r, r === t.id ? o : -o])
+              .filter(([r]) => le.b.indexOf(st(r)) < n)
               .map(
-                (r) =>
-                  "<p>" +
-                  JointReport.label(r.joint) +
-                  " · " +
-                  bt(r.status) +
-                  "</p>",
-              )
-              .join("") +
-            "</div></section>" +
-            (n % 3 === 2 || n === le.b.length - 1 ? "</div>" : "")
-          );
-        })
-        .join("")),
-      (printJoints = null),
-      ([qe, Mt, Ot, It, On, ti, $r, Fe] = i),
-      Bn(),
-      ns(),
-      Promise.all(
-        [...j("guide").querySelectorAll("img")].map((image) =>
-          image.decode().catch(() => {}),
-        ),
-      ).then(() => {
-        if (j("guide").childElementCount) window.print();
-      }));
+                ([r, a]) =>
+                  ta.find((o) => o[0] === a)[1] +
+                  " \xB7 " +
+                  Nn(r) +
+                  " " +
+                  bt(st(r).name),
+              );
+            return (
+              (n % 3 === 0
+                ? "<div class=sheet><div class=label>Woodworks &nbsp; / &nbsp; " +
+                  e +
+                  "</div><h2>" +
+                  (warning ? '<span class="draft-label">Draft · </span>' : "") +
+                  "Assembly sequence</h2>"
+                : "") +
+              '<section><img src="' +
+              At.toDataURL() +
+              '"><div><div class=label>Stage ' +
+              (n + 1) +
+              " of " +
+              le.b.length +
+              "</div><h3>" +
+              Nn(t.id) +
+              " \xB7 " +
+              bt(t.name) +
+              "</h3><p>" +
+              Ys(t) +
+              " mm · " +
+              studioMaterial(t) +
+              "</p><p>" +
+              (s.join("<br>") ||
+                (n === 0 ? "Starting piece" : "Position as shown")) +
+              "</p><small>Centre XYZ (mm)<br>" +
+              t.p.map((r) => +r.toFixed(2)).join(" / ") +
+              "</small>" +
+              results
+                .filter((r) => r.stage === n + 1)
+                .map(
+                  (r) =>
+                    "<p>" +
+                    JointReport.label(r.joint) +
+                    " · " +
+                    bt(r.status) +
+                    "</p>",
+                )
+                .join("") +
+              "</div></section>" +
+              (n % 3 === 2 || n === le.b.length - 1 ? "</div>" : "")
+            );
+          })
+          .join("");
+    } finally {
+      printJoints = null;
+      [qe, Mt, Ot, It, On, ti, $r, Fe] = rendererState;
+      if (offscreen) {
+        stage.classList.remove("collection-guide-capture");
+        es.setSize(rendererSize.x, rendererSize.y, false);
+      }
+      Bn();
+    }
+    ns();
+    Promise.all(
+      [...j("guide").querySelectorAll("img")].map((image) =>
+        image.decode().catch(() => {}),
+      ),
+    ).then(() => {
+      if (j("guide").childElementCount) window.print();
+    });
   }
   // Rotate positions, local axes and attachment normals together.
   function quarterTurn(axis, connected) {
@@ -28868,7 +28882,7 @@ void main() {
   }
   document.addEventListener("click", (i) => {
     let e = i.target.closest("[data-a]");
-    e &&
+    e && !e.matches(":disabled") &&
       (e.dataset.a.startsWith("choose:") &&
       (i.shiftKey || i.ctrlKey || i.metaKey) &&
       qe === "Design" &&
@@ -29067,6 +29081,7 @@ void main() {
     crosscutsOnly: false,
     workshopTab: "cuts",
     workshopPiece: null,
+    isolateCut: false,
     step: 0,
     materials: {
       Unspecified: 0xffffff,
@@ -29145,6 +29160,68 @@ void main() {
       piece.cutFor === JSON.stringify([piece.d, piece.r, studioMaterial(piece)])
     );
   }
+  const collectionWood = {
+    Oak: ["#c59465", "#b17b52", "#8d5b3d"],
+    Maple: ["#e0c297", "#c7a578", "#a37c53"],
+    Walnut: ["#ac7753", "#875638", "#683f29"],
+    Pine: ["#d5ad78", "#ba8a59", "#956940"],
+    Unspecified: ["#c9a07b", "#ac805c", "#876042"],
+  };
+  function collectionShopArt(pieces, selected = null, assembled = false) {
+    const depth = ([x,y,z]) => .36 * x + .41 * y + z;
+    const project = ([x,y,z]) => [.94 * x - .34 * z, .12 * x - .91 * y + .33 * z];
+    const objects = pieces.map((piece) => {
+      const [length,width,thickness] = piece.d;
+      const transform = assembled
+        ? (point) => Ld(piece, point)
+        : (point) => point;
+      const roundedEnd = (x) => Array.from({ length: 16 }, (_, i) => {
+        const angle = i * Math.PI / 8;
+        return transform([x, width * Math.cos(angle) / 2, width * Math.sin(angle) / 2]);
+      });
+      const faces = piece.rod
+        ? [roundedEnd(-length / 2), roundedEnd(length / 2)]
+        : [-1, 1].map((side) => Sl(piece).map(([x,z]) => transform([x, side * thickness / 2, z])));
+      const [lower,upper] = faces;
+      return { piece, faces: [...faces, ...lower.map((a, i) => {
+        const next = (i + 1) % lower.length;
+        return [a, lower[next], upper[next], upper[i]];
+      })] };
+    });
+    const projected = objects.flatMap(({ piece, faces }) => faces.map((face) => {
+      const points = face.map(project);
+      const average = face.reduce((total, point) => total + depth(point) / face.length, 0);
+      const normal = at(...face[1]).sub(at(...face[0])).cross(at(...face[2]).sub(at(...face[0])));
+      const axis = normal.lengthSq() ? normal.normalize() : normal;
+      const color = collectionWood[studioMaterial(piece)][Math.abs(axis.y) > .7 ? 0 : Math.abs(axis.z) > .7 ? 1 : 2];
+      const highlighted = selected?.id === piece.id;
+      return { points, average, color, highlighted };
+    })).sort((a,b) => a.average - b.average);
+    if (!projected.length) return "";
+    const bounds = projected.flatMap(({ points }) => points).reduce(
+      ([left, top, right, bottom], [x, y]) => [Math.min(left,x),Math.min(top,y),Math.max(right,x),Math.max(bottom,y)],
+      [Infinity,Infinity,-Infinity,-Infinity],
+    );
+    const [left,top,right,bottom] = bounds;
+    const width = right - left;
+    const height = bottom - top;
+    const pad = Math.max(width, height) * .12;
+    const stroke = pad * .018;
+    const shapes = projected.map(({ points, color, highlighted }) =>
+      `<polygon points="${points.map(([x,y]) => x.toFixed(3) + "," + y.toFixed(3)).join(" ")}" fill="${color}" stroke="${highlighted ? "#a63b20" : "#62432f"}" stroke-width="${highlighted ? stroke * 2 : stroke}"/>`,
+    ).join("");
+    return `<svg class="collection-shop-art" aria-hidden="true" viewBox="${left-pad} ${top-pad} ${width+2*pad} ${height+2.35*pad}"><ellipse cx="${(left+right)/2}" cy="${bottom+.22*pad}" rx="${width*.47}" ry="${pad*.17}" fill="#654126" opacity=".15"/><g stroke-linejoin="round">${shapes}</g></svg>`;
+  }
+  function collectionShopHeading(area, title, description, actions) {
+    return `<div class="row between studio-heading collection-shop-head">
+      <div><small class="collection-shop-kicker">${bt(le.name)} / ${area}</small><h1>${title}</h1><p>${description}</p></div>
+      <div class="row collection-shop-actions">${actions}</div>
+    </div>`;
+  }
+  function collectionShopProgress(label, count, total) {
+    return `<div class="collection-shop-progress"><div class="row between"><b>${label}</b><span>${count} / ${total}</span></div>
+      <progress aria-label="${label}" max="${total || 1}" value="${count}"></progress></div>`;
+  }
   function shoppingList(print = false) {
     const { orders, approximate } = StockPlanner.plan(le.b, studio);
     const purchases = new Map();
@@ -29192,7 +29269,7 @@ void main() {
               .join("");
             const bar =
               stock && !print
-                ? `<div class="shop-bar" aria-hidden="true">${parts.map((p) => `<i style="width:${(100 * p.d[0]) / stock.length}%"></i>`).join("")}</div>`
+                ? `<div class="shop-bar" aria-hidden="true">${parts.map((p) => `<i style="width:${(100 * p.d[0]) / stock.length}%">${Nn(p.id)}</i>`).join("")}</div>`
                 : "";
             return `<div class="shop-ticket"><b>${stock ? "Stock" : "Blank"} ${index + 1}</b>${stock ? ` · ${used} mm used · ${remaining} mm spare` : ""}${bar}<ul>${instructions}</ul></div>`;
           })
@@ -29206,10 +29283,19 @@ void main() {
     const catalog = `Nominal 1× and 2× lumber in widths 2, 3, 4, 6, 8, 10 and 12, plus 4×4. Lengths 6, 8, 10, 12 and 16 ft. Dowels at the specified diameter in 3, 4, 6 or 8 ft lengths. Limit ${studio.maxFeet} ft. ${studio.crosscutsOnly ? "Exact sections only." : "Ripping and planing allowed."} No side-by-side cuts, glue-ups, defects or price estimates.`;
     if (print)
       return `<div class="shop-plan"><h2>Shopping list</h2>${lines}<p>${note} ${catalog}</p></div>`;
-    return `<section class="studio-card shop-plan">
-      <h2>What to buy</h2><small>Whole project · Expand an item for shop cuts</small>
-      ${lines}${options}
-      <details class="shop-note"><summary>${approximate ? "Estimated layout · " : ""}Stock sizes & assumptions</summary><p>${note}</p><p>${catalog}</p></details></section>`;
+    return `<section class="shop-plan collection-shop-purchase" id="collection-stock" tabindex="-1">
+      <div class="collection-shop-columns">
+        <div class="studio-card">
+          <div class="collection-shop-card-head row between"><h2>What to buy</h2><span class="collection-shop-badge">${orders.length} stock ${orders.length === 1 ? "piece" : "pieces"}</span></div>
+          <p class="collection-shop-stock-intro">Expand a stock line to see its assigned pieces and milling instructions.</p>
+          ${lines}
+        </div>
+        <div class="collection-shop-stack">
+          <div class="studio-card collection-shop-pad"><h2>Shop settings</h2>${options}</div>
+          <details class="shop-note"><summary>${approximate ? "Estimated layout · " : ""}Stock sizes & assumptions</summary><p>${note}</p><p>${catalog}</p></details>
+        </div>
+      </div>
+    </section>`;
   }
   function renderCutList() {
     const groups = cutGroups();
@@ -29225,8 +29311,8 @@ void main() {
       .map((row) => {
         const piece = row[0];
         return `<tr class="${row === group ? "chosen" : ""}">
-      <th scope="row"><button data-studio="cut:${piece.id}" aria-pressed="${row === group}">${bt(groupTitle(row))}</button>
-      <small>${row.map((p) => bt(Nn(p.id))).join(" · ")}</small><small class="mobile-material">${studioMaterial(piece)}</small></th>
+      <th scope="row"><button data-studio="cut:${piece.id}" aria-pressed="${row === group}">${collectionShopArt([piece])}<span><b>${bt(groupTitle(row))}</b>
+      <small>${row.map((p) => bt(Nn(p.id))).join(" · ")}</small><small class="mobile-material">${studioMaterial(piece)}</small></span></button></th>
       <td>${row.length}</td><td>${Ys(piece)}</td><td>${studioMaterial(piece)}</td></tr>`;
       })
       .join("");
@@ -29249,19 +29335,37 @@ void main() {
     const issues = Dd();
     const disabled = le.b.length ? "" : "disabled";
     j("studioPane").innerHTML = `
-    <div class="row between studio-heading"><div><h1>Cut list</h1><small>${le.b.length} pieces · ${groups.length} cut sizes</small></div>
-    <div class="row"><button data-a="csv" ${disabled} title="One row per piece. Excludes material and hardware.">CSV</button><button data-studio="guide" ${disabled}>Assembly guide</button><button class="main" data-studio="print" ${disabled}>Print / PDF</button></div></div>
-    ${
-      groups.length
-        ? `${shoppingList()}<div class="studio-card studio-scroll"><table><thead><tr><th>Part</th><th>Qty</th><th>Dimensions (mm)</th><th>Material</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <section class="studio-card studio-stock"><h2>Selected cut</h2>${stock}</section>`
-        : "<p>Add a board or rod in Design to create a cut list.</p>"
-    }
-    ${JointReport.html(jointResults())}
+    ${collectionShopHeading("Planning", "Cut list",
+      `Finished dimensions for ${le.b.length} ${le.b.length === 1 ? "piece" : "pieces"}, grouped by matching size.`,
+      `<button data-studio="guide" ${disabled}>Assembly guide</button><button data-studio="print" ${disabled}>Print / PDF</button>${groups.length ? '<a class="collection-shop-button collection-shop-primary" href="#collection-stock">What to buy →</a>' : ""}`)}
+    ${groups.length ? `<nav class="collection-shop-tabs row" aria-label="Planning"><a class="collection-shop-button is-active" href="#collection-cut-groups">Cut list</a><a class="collection-shop-button" href="#collection-stock">What to buy</a>${le.joints?.length ? '<a class="collection-shop-button" href="#collection-machining">Drilling</a>' : ""}</nav>
+    <div class="collection-shop-columns" id="collection-cut-groups" tabindex="-1">
+      <div class="studio-card">
+        <div class="collection-shop-card-head row between"><h2>Cut groups</h2><span class="collection-shop-badge">${groups.length} ${groups.length === 1 ? "group" : "groups"}</span></div>
+        <div class="studio-scroll"><table aria-label="Grouped cuts"><thead><tr><th>Part</th><th>Qty</th><th>Dimensions (mm)</th><th>Material</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="collection-shop-card-foot row between"><small>Finished dimensions in mm</small><button data-a="csv" title="One row per piece. Excludes material and hardware.">Export CSV ↓</button></div>
+      </div>
+      <aside class="collection-shop-stack">
+        <figure class="collection-shop-plate"><figcaption class="row between"><small class="collection-shop-kicker">Selected cut</small><span>${bt(groupTitle(group))}</span></figcaption>
+          ${collectionShopArt([selected])}
+          <button type="button" class="collection-locate" data-studio="locate">Locate in 3D</button>
+        </figure>
+        <section class="studio-card studio-stock collection-shop-pad"><h2>Finished size</h2>${stock}</section>
+      </aside>
+    </div>${shoppingList()}` : "<p>Add a board or rod in Design to create a cut list.</p>"}
+    <section id="collection-machining" tabindex="-1">${JointReport.html(jointResults())}</section>
     <small class="csv-note">CSV includes one row per piece. Material and hardware are only on the print sheets.</small>
     <details class="studio-card studio-stock"><summary>Design checks · ${issues.length} geometry issues</summary>
       <p>${issues.length ? issues.map(bt).join("<br>") : "No overlaps or lost attachment contacts detected."}</p>
       <small>Geometry checks cover overlap and contact. Review joinery and load capacity before building.</small></details>`;
+    j("studioPane").querySelectorAll('a[href^="#collection-"]').forEach((link) => {
+      link.onclick = (event) => {
+        event.preventDefault();
+        const target = j(link.hash.slice(1));
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "start" });
+      };
+    });
     for (const id of ["shopLength", "shopService"]) {
       const control = j(id);
       if (control)
@@ -29297,9 +29401,14 @@ void main() {
         le.b.find((piece) => !cutComplete(piece)) ||
         le.b[0];
     const preview = active
-      ? `<section class="studio-card workshop-part">
-    <div class="studio-profile">${active.rod ? Rd(active.d[0], active.d[1]) : j_(active)}</div>
-    <strong>${Ys(active)} mm</strong><p>${workshopLabel(active)} · ${studioMaterial(active)}</p></section>`
+      ? `<figure class="studio-card workshop-part collection-shop-plate">
+        <figcaption class="row between"><small class="collection-shop-kicker">${assembly ? `Stage ${studio.step + 1} of ${le.b.length}` : "Selected piece"}</small><span>${workshopLabel(active)}</span></figcaption>
+        ${!assembly && studio.isolateCut
+          ? collectionShopArt([active], active)
+          : collectionShopArt(assembly ? le.b.slice(0, studio.step + 1) : le.b, active, true)}
+        ${assembly ? "" : `<button type="button" class="collection-locate" data-studio="isolate">${studio.isolateCut ? "Show in model" : "Isolate piece"}</button>`}
+        <div class="collection-shop-plate-foot row between"><strong>${Ys(active)} mm</strong><p>${studioMaterial(active)}</p></div>
+      </figure>`
       : "<p>Add pieces in Design to begin.</p>";
     const links = active
       ? le.links
@@ -29308,31 +29417,39 @@ void main() {
           .filter((piece) => le.b.indexOf(piece) < studio.step)
           .map((piece) => workshopLabel(piece))
       : [];
+    const stageControls = `<div class="row between collection-shop-stage-nav">
+      <button data-studio="prev" ${studio.step === 0 ? "disabled" : ""}>Previous</button>
+      <button class="main" data-studio="next" ${studio.step >= le.b.length - 1 ? "disabled" : ""}>Next stage →</button>
+      </div>`;
+    const stages = le.b.map((piece, index) => `<button class="collection-shop-stage ${index === studio.step ? "chosen" : ""}" type="button" data-collection-stage="${index}" aria-current="${index === studio.step ? "step" : "false"}"><span>${index + 1}</span><b>${bt(piece.name)}</b></button>`).join("");
     j("studioPane").innerHTML = `
-    <div class="row between studio-heading"><div><h1>Workshop</h1><small>${bt(le.name)}</small></div><button data-studio="design">Design</button></div>
-    <div class="row fill workshop-tabs"><button data-studio="workshop-cuts" aria-pressed="${!assembly}">Cut list</button><button data-studio="workshop-assembly" aria-pressed="${assembly}">Assembly</button></div>
-    ${
-      assembly
-        ? `<p>Stage ${le.b.length ? studio.step + 1 : 0} of ${le.b.length}</p>${preview}
-      ${
-        active
-          ? `<p>${links.length ? "Connect to " + links.join(", ") : "Position this piece in the assembly."}</p>
-      ${JointReport.html(drilling.filter((r) => r.stage === studio.step + 1))}
-      <div class="row between"><button data-studio="prev" ${studio.step === 0 ? "disabled" : ""}>Previous</button>
-      <button data-studio="next" ${studio.step >= le.b.length - 1 ? "disabled" : ""}>Next</button></div>`
-          : ""
-      }`
-        : `<div class="row between"><b>Cut progress</b><span>${done} of ${le.b.length} cut</span></div><progress aria-label="Pieces cut" max="${le.b.length || 1}" value="${done}"></progress>
-      ${preview}<div class="studio-card workshop-checklist">${le.b
-        .map(
+    ${collectionShopHeading("Workshop", assembly ? "Assembly" : "Cutting bench",
+      assembly ? "Follow the assembly in order and review drilling as parts come together." : "Identify pieces in the model and track their cutting progress.",
+      `<button data-studio="design">Design</button><button data-studio="guide" ${active ? "" : "disabled"}>Illustrated guide</button><button data-studio="print" ${active ? "" : "disabled"}>Print / PDF</button>`)}
+    <nav class="row workshop-tabs collection-shop-tabs" aria-label="Workshop"><button data-studio="workshop-cuts" aria-pressed="${!assembly}">Cutting</button><button data-studio="workshop-assembly" aria-pressed="${assembly}">Assembly</button></nav>
+    ${active ? `<div class="collection-shop-columns collection-shop-workbench">
+      <div class="collection-shop-stack">${preview}
+        ${assembly ? `<div class="studio-card collection-shop-pad"><h2>${bt(active.name)}</h2><p>${links.length ? "Connect to " + links.join(", ") : "Position this piece in the assembly."}</p>
+          ${JointReport.html(drilling.filter((r) => r.stage === studio.step + 1))}</div>` : JointReport.html(drilling)}
+      </div>
+      <aside class="studio-card collection-shop-check">
+      ${assembly ? `${collectionShopProgress("Current stage", studio.step + 1, le.b.length)}<div class="collection-shop-stages">${stages}</div>${stageControls}`
+        : `${collectionShopProgress("Pieces cut", done, le.b.length)}<div class="workshop-checklist">${le.b.map(
           (piece) => `<div class="row ${active === piece ? "chosen" : ""}">
-      <input type="checkbox" data-cut-check="${piece.id}" aria-label="Mark ${workshopLabel(piece)} cut" ${cutComplete(piece) ? "checked" : ""}>
-      <button data-studio="piece:${piece.id}" aria-pressed="${active === piece}">${workshopLabel(piece)}</button></div>`,
-        )
-        .join("")}</div>
-      ${JointReport.html(drilling)}
-      ${active && !cutComplete(active) ? `<div class="workshop-action"><button class="main full" data-studio="done:${active.id}">Mark ${workshopLabel(active)} cut</button></div>` : ""}`
-    }`;
+        <input type="checkbox" data-cut-check="${piece.id}" aria-label="Mark ${workshopLabel(piece)} cut" ${cutComplete(piece) ? "checked" : ""}>
+        <button data-studio="piece:${piece.id}" aria-pressed="${active === piece}">${collectionShopArt([piece])}<span><b>${workshopLabel(piece)}</b><small>${Ys(piece)} mm</small></span></button></div>`,
+        ).join("")}</div>
+        ${!cutComplete(active) ? `<div class="workshop-action"><button class="main full" data-studio="done:${active.id}">Mark ${workshopLabel(active)} cut</button></div>` : ""}`}
+      </aside>
+    </div>` : preview}`;
+    j("studioPane").querySelectorAll("[data-collection-stage]").forEach((button) => {
+      button.onclick = () => {
+        const stage = button.dataset.collectionStage;
+        studio.step = Number(stage);
+        renderWorkshop();
+        j("studioPane").querySelector('[data-collection-stage="' + stage + '"]')?.focus();
+      };
+    });
   }
   function showStudio(view) {
     if (Fe) return Wt("Finish or cancel the attachment first.");
@@ -29387,12 +29504,24 @@ void main() {
   });
   document.addEventListener("click", (event) => {
     const action = event.target.closest("[data-studio]");
-    if (!action) return;
+    if (!action || action.matches(":disabled")) return;
     const [name, id] = action.dataset.studio.split(":");
     if (name === "pan") return togglePan();
     if (name === "design") return showStudio("");
     if (name === "cutlist") return showStudio("cuts");
     if (name === "workshop") return showStudio("workshop");
+    if (name === "locate") {
+      // Reuse the live highlight and camera, keeping the cut list in place.
+      const stage = j("stage");
+      const dialog = j("cutPreview");
+      dialog.append(stage);
+      dialog.showModal();
+      dialog.onclose = () => {
+        j("left").after(stage);
+        dialog.onclose = null;
+      };
+      return;
+    }
     if (name === "print") return printCuts();
     if (name === "guide") return gi("assemblyPrint");
     if (name === "cut") {
@@ -29412,6 +29541,12 @@ void main() {
       return;
     }
     if (name === "dim") return editCanvasSize(Number(id));
+    if (name === "isolate") {
+      studio.isolateCut = !studio.isolateCut;
+      renderWorkshop();
+      j("studioPane").querySelector('[data-studio="isolate"]')?.focus();
+      return;
+    }
     if (name === "piece") studio.workshopPiece = Number(id);
     if (name === "workshop-cuts" || name === "workshop-assembly")
       studio.workshopTab = name.split("-")[1];
@@ -29466,26 +29601,204 @@ void main() {
       return false;
     return studioEnabled(action);
   };
+  const collectionProjectColors = {
+    Oak: ["#dbad78", "#ba864f", "#966036"],
+    Walnut: ["#a76b43", "#875035", "#613622"],
+    Maple: ["#ead5ac", "#d6bb8e", "#b39a71"],
+    Pine: ["#e7c48f", "#cfa773", "#a7865a"],
+  };
+  const collectionProjectArt = new WeakMap();
+  function projectThumbnail(project) {
+    if (!project.b.length) return '<span class="collection-empty-art" aria-hidden="true">' + Mi("board", 42) + '</span>';
+    const signature = JSON.stringify(project.b.map(({d, p, o, r, rod, material}) => [d, p, o, r, rod, material]));
+    const cached = collectionProjectArt.get(project);
+    if (cached?.signature === signature) return cached.markup;
+    const points = [];
+    const faces = [];
+    const projected = ([x, y, z]) => [x - 0.56 * z, 0.14 * x - y + 0.32 * z];
+    function addFace(vertices, fill) {
+      const outline = vertices.map(projected);
+      const twiceArea = outline.reduce((sum, [x, y], index) => {
+        const [nextX, nextY] = outline[(index + 1) % outline.length];
+        return sum + x * nextY - y * nextX;
+      }, 0);
+      if (twiceArea <= 0) return;
+      const depth = vertices.reduce((sum, [x, y, z]) => sum + 0.56 * x + 0.4 * y + z, 0) / vertices.length;
+      const coordinates = outline.map((point) => point.map((value) => value.toFixed(2)).join(",")).join(" ");
+      faces.push({depth, markup:`<polygon points="${coordinates}" fill="${fill}"/>`});
+    }
+    for (const piece of project.b) {
+      const colors = collectionProjectColors[studioMaterial(piece)] || collectionProjectColors.Walnut;
+      const rim = piece.rod ? Array.from({length:20}, (_, index) => {
+        const angle = index * Math.PI / 10;
+        return [Math.cos(angle) * piece.d[1] / 2, Math.sin(angle) * piece.d[1] / 2];
+      }) : Sl(piece);
+      const [lower, upper] = [-1, 1].map((edge) =>
+        rim.map(([x, y]) => Ld(piece, piece.rod
+          ? [edge * piece.d[0] / 2, x, y]
+          : [x, edge * piece.d[2] / 2, y])),
+      );
+      points.push(...lower.map(projected), ...upper.map(projected));
+      if (piece.rod) {
+        addFace(lower, colors[2]);
+        addFace([...upper].reverse(), colors[0]);
+      } else {
+        addFace([...lower].reverse(), colors[2]);
+        addFace(upper, colors[0]);
+      }
+      for (let index = 0; index < rim.length; index++) {
+        const next = (index + 1) % rim.length;
+        const edge = [lower[index], upper[index], upper[next], lower[next]];
+        addFace(piece.rod ? edge : edge.reverse(), colors[1 + Number(index > rim.length / 2)]);
+      }
+    }
+    const bounds = points.reduce(([left, top, right, bottom], [x, y]) =>
+      [Math.min(left, x), Math.min(top, y), Math.max(right, x), Math.max(bottom, y)],
+      [Infinity, Infinity, -Infinity, -Infinity]);
+    const [left, top, right, bottom] = bounds;
+    const width = right - left;
+    const height = bottom - top;
+    const pad = Math.max(width, height) * 0.13;
+    faces.sort((a, b) => a.depth - b.depth);
+    const markup = `<svg aria-hidden="true" viewBox="${[left - pad, top - pad, width + 2 * pad, height + 2 * pad].join(" ")}">
+      <ellipse class="collection-thumbnail-shadow" cx="${left + width / 2}" cy="${bottom - height * 0.025}" rx="${width * 0.43}" ry="${height * 0.045}"/>
+      <g stroke="#533421" stroke-opacity=".36" stroke-width="${pad / 75}" stroke-linejoin="round">${faces.map(face => face.markup).join("")}</g>
+    </svg>`;
+    collectionProjectArt.set(project, {signature, markup});
+    return markup;
+  }
+  function collectionButton(action, label, css = "") {
+    return `<button type="button" class="${css}" data-collection-action="${action}">${label}</button>`;
+  }
+  function renderCollectionProjects() {
+    const consolePreview = globalThis.CollectionConsole?.preview();
+    const projectOrder = [Bt.at, ...Bt.projects.map((_, index) => index).filter((index) => index !== Bt.at)];
+    const cards = projectOrder.map((index) => {
+      const project = Bt.projects[index];
+      const count = project.b.length;
+      const materials = [...new Set(project.b.map(studioMaterial))].filter((material) => material !== "Unspecified");
+      const facts = [`${count} ${count === 1 ? "piece" : "pieces"}`, ...materials].join(" · ");
+      return `<article class="collection-project-card">
+        <div class="collection-project-thumbnail">${projectThumbnail(project)}</div>
+        <div class="collection-project-card-info">
+          <small>${index === Bt.at ? "Current project · " : ""}${bt(facts)}</small>
+          <h3>${bt(project.name)}</h3>
+          ${collectionButton(`open:${index}`, 'Open in editor <span aria-hidden="true">↗</span>')}
+        </div>
+      </article>`;
+    }).join("");
+    j("studioPane").innerHTML = `<div class="collection-projects">
+      <div class="collection-projects-heading row between">
+        <div><small>Workspace</small><h1 tabindex="-1">Projects</h1><p>Pick up a design or start a piece from scratch.</p></div>
+        <div class="row collection-project-actions">
+          ${Le("open", "Open project file")}
+          ${collectionButton("new", "+ New project", "main")}
+        </div>
+      </div>
+      ${consolePreview ? `<div class="collection-project-feature">
+        <div class="collection-feature-art"><small>Walnut · Fluted</small>${consolePreview}<small>1,440 × 400 × 660 mm</small></div>
+        <div class="collection-feature-info">
+          <small>Featured design</small>
+          <h2>Koto console</h2>
+          <p>A low media cabinet with a recessed shelf and a fluted walnut front.</p>
+          <div class="collection-feature-facts">13 pieces <span>Walnut</span></div>
+          <button type="button" class="main" id="customizeKoto" data-collection-action="customize">Customize Koto <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>` : ""}
+      <div class="collection-projects-subhead row between">
+        <h2>Your projects</h2>
+        <div class="row collection-project-actions">
+          ${collectionButton("rename", "Rename current project")}
+          ${collectionButton("clone", "Duplicate current project")}
+        </div>
+      </div>
+      <div class="collection-project-grid">${cards}</div>
+    </div>`;
+  }
+  document.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-collection-action]");
+    if (!control) return;
+    const [action, index] = control.dataset.collectionAction.split(":");
+    if (Fe) return Wt("Finish or cancel the attachment first.");
+    if (action === "projects") {
+      if (studio.view !== "projects") showStudio("projects");
+      j("studioPane").querySelector("h1")?.focus();
+    } else if (action === "design" || action === "planning") {
+      showStudio(action === "planning" ? "cuts" : "");
+      j("head").querySelector(`nav [data-collection-action="${action}"]`)?.focus();
+    } else if (action === "open") {
+      Bt.at = Number(index);
+      mh();
+      j("head").querySelector("nav [data-collection-action=design]")?.focus();
+    } else if (action === "customize") {
+      openCollectionBuilder((project) => {
+        Bt.at = Bt.projects.push(project) - 1;
+        mh();
+      });
+    } else {
+      K_(action);
+    }
+  });
   const studioHeader = ph;
   ph = function () {
     studioHeader();
-    j("head")
-      .querySelector(".cut")
-      ?.setAttribute("aria-pressed", studio.view === "cuts");
-    j("head")
-      .querySelector(".cut")
-      ?.insertAdjacentHTML(
-        "beforebegin",
-        '<button data-studio="widths" class="panel-launch bare" aria-label="Panels" title="Adjust side panels">' +
-          Mi("controls", 17) +
-          '</button><button data-studio="workshop">Workshop</button>',
-      );
+    const head = j("head");
+    const active = {
+      projects: "[data-collection-action=projects]",
+      cuts: "[data-collection-action=planning]",
+      workshop: "[data-studio=workshop]",
+    }[studio.view] || "[data-collection-action=design]";
+    head.querySelector(".collection-navigation " + active)?.setAttribute("aria-current", "page");
+    head.querySelector(".cut")?.setAttribute("aria-pressed", studio.view === "cuts");
+    head.querySelector(".cut")?.insertAdjacentHTML("beforebegin",
+      '<button data-studio="widths" class="panel-launch bare" aria-label="Panels" title="Adjust side panels">' +
+      Mi("controls", 17) + "</button>");
+    for (const button of head.querySelectorAll(".history button")) {
+      if (studio.view) button.disabled = true;
+    }
+    if (studio.view === "projects") renderCollectionProjects();
   };
   function togglePan() {
     studio.panMode = !studio.panMode;
     vi();
     fn();
     j("tools").querySelector("[data-studio=pan]")?.focus();
+  }
+  function renderCollectionModelHeading() {
+    const visible = !studio.view;
+    document.body.classList.toggle("collection-model", visible);
+    let heading = j("collectionModelHeading");
+    if (!heading) {
+      heading = document.createElement("section");
+      heading.id = "collectionModelHeading";
+      j("stage").parentElement.prepend(heading);
+    }
+    heading.hidden = !visible;
+    if (!visible) return;
+
+    const pieceCount = le.b.length;
+    const materials = [...new Set(le.b.map(studioMaterial))];
+    const summary = [
+      pieceCount + (pieceCount === 1 ? " piece" : " pieces"),
+      materials.length === 1 && materials[0] !== "Unspecified" ? materials[0] : "",
+    ].filter(Boolean).join(" · ");
+    heading.innerHTML =
+      '<div><p class="collection-model-kicker">Design / Model</p><h1>' +
+      bt(le.name) +
+      '</h1><p class="collection-model-summary">' +
+      bt(summary) +
+      '</p></div><div class="row collection-model-actions">' +
+      (qe === "Design" && !Yi
+        ? Le("room", "Room", "", "", "Room walls and fit", !!Fe) +
+          Le("joinery", "Joinery", "", "", "Straight and pocket-hole joints", !!Fe) +
+          Le("add", "Add board", "add", "main", "Add board", !!Fe)
+        : "") +
+      "</div>";
+    const joinery = heading.querySelector('[data-a="joinery"]');
+    if (joinery)
+      joinery.dataset.warning = !!j("designJoints")?.querySelector(
+        "[data-warning=true]",
+      );
   }
   const studioModes = vi;
   vi = function () {
@@ -29501,13 +29814,14 @@ void main() {
       "[data-a=measure], [data-a=grid], [data-a=snap]",
     ))
       button.setAttribute("aria-pressed", button.classList.contains("active"));
-    if (!studio.view && qe === "Design" && !Fe) {
+    if (!studio.view && qe === "Design" && !Fe && Yi) {
       j("modes").insertAdjacentHTML(
         "beforeend",
         '<button data-a="room" title="Room walls and fit">Room</button><button data-a="joinery" title="Straight and pocket-hole joints">Joinery</button>',
       );
     }
-    const joinery = j("modes").querySelector('[data-a="joinery"]');
+    renderCollectionModelHeading();
+    const joinery = document.querySelector('[data-a="joinery"]');
     if (joinery)
       joinery.dataset.warning = !!j("designJoints")?.querySelector(
         "[data-warning=true]",
@@ -29516,11 +29830,8 @@ void main() {
     if (assembly?.lastChild?.nodeType === Node.TEXT_NODE)
       assembly.lastChild.textContent = "Assembly";
     if (studio.view === "cuts") {
-      j("modes").querySelector(".on")?.classList.remove("on");
-      j("modes").insertAdjacentHTML(
-        "beforeend",
-        '<button class="on" data-studio="cutlist" aria-pressed="true">Cut list</button>',
-      );
+      // Planning uses the workspace navigation. Its model preview is read-only.
+      j("modes").replaceChildren();
       renderCutList();
     }
     if (studio.view === "workshop") renderWorkshop();
@@ -29599,11 +29910,7 @@ void main() {
     }
     if (action === "workshop")
       return showStudio(studio.view === "workshop" ? "" : "workshop");
-    if (action === "assemblyPrint" && !studio.view) return Q_();
-    if (action === "assemblyPrint") {
-      showStudio("");
-      return Q_();
-    }
+    if (action === "assemblyPrint") return Q_();
     if (studio.view === "cuts" && ["add", "addRod", "show"].includes(action))
       showStudio("");
     if (action === "cut")
@@ -29634,6 +29941,7 @@ void main() {
     studio.panMode = false;
     studio.selected = "";
     studio.workshopPiece = null;
+    studio.isolateCut = false;
     studio.step = 0;
     studio.filter = "";
     document.body.dataset.studioView = "";
@@ -29671,9 +29979,12 @@ void main() {
       group.open = studio.groupOpen || !!studio.filter;
       group.innerHTML =
         "<summary>Round rods <small>" + rods.length + "</small></summary>";
+      const rodList = document.createElement("div");
+      rodList.className = "collection-rod-list";
+      group.append(rodList);
       list.append(group);
       rods.forEach((piece) =>
-        group.append(list.querySelector('[data-a="choose:' + piece.id + '"]')),
+        rodList.append(list.querySelector('[data-a="choose:' + piece.id + '"]')),
       );
       group.ontoggle = () => {
         if (!studio.filter) studio.groupOpen = group.open;
@@ -29732,9 +30043,37 @@ void main() {
       "</select>";
     if (hr) detail.querySelector("details").before(material);
     else detail.append(material);
-    j("studioMaterial").onchange = (event) => {
+    const select = j("studioMaterial");
+    const swatches = document.createElement("div");
+    swatches.className = "collection-material-swatches";
+    swatches.setAttribute("role", "group");
+    swatches.setAttribute("aria-label", "Wood species");
+    const featuredMaterials = ["Oak", "Walnut", "Maple"];
+    function markSwatches() {
+      for (const button of swatches.querySelectorAll("button"))
+        button.setAttribute("aria-pressed", button.value === select.value);
+    }
+    for (const name of featuredMaterials) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.value = name;
+      button.className = "collection-swatch";
+      button.dataset.material = name.toLowerCase();
+      button.textContent = name;
+      button.onclick = () => {
+        if (select.value === name) return;
+        select.value = name;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      swatches.append(button);
+    }
+    material.after(swatches);
+    markSwatches();
+    select.onchange = (event) => {
       Jt();
       piece.material = event.target.value;
+      markSwatches();
+      renderCollectionModelHeading();
       Bn();
       $i();
     };
@@ -29797,14 +30136,14 @@ void main() {
   const studioScene = Bn;
   Bn = function (fit = false) {
     studioScene(fit);
-    const results = studio.view || Fe ? [] : printJoints || jointResults();
+    const results = printJoints ?? (studio.view || Fe ? [] : jointResults());
     fasteners(results, Kt.children, qe, Mt + 1);
     if (qe !== "Design") {
       fn();
       return;
     }
     drawJointSummary(results);
-    const opener = j("modes").querySelector('[data-a="joinery"]');
+    const opener = document.querySelector('[data-a="joinery"]');
     if (opener)
       opener.dataset.warning = results.some((r) => r.status !== "Fits");
     const selected =

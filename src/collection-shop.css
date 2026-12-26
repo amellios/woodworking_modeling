@@ -1,0 +1,404 @@
+@media screen {
+  body:is([data-studio-view="cuts"], [data-studio-view="workshop"]) main {
+    display: block;
+    min-height: 0;
+    height: auto;
+  }
+  [data-studio-view="cuts"] #stage {
+    display: none;
+  }
+  body:is([data-studio-view="cuts"], [data-studio-view="workshop"]) #studioPane {
+    width: min(92%, 1440px);
+    max-width: none;
+    padding: clamp(23px, 3vw, 46px) 0 56px;
+    overflow: visible;
+    margin: auto;
+    color: var(--ink);
+    background: var(--bg);
+  }
+}
+#studioPane .collection-shop-head {
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 0 0 25px;
+}
+#studioPane .collection-shop-head h1 {
+  margin: 9px 0 12px;
+  font: 400 clamp(42px, 5vw, 68px)/1 var(--serif);
+  letter-spacing: -.057em;
+}
+.collection-shop-head p {
+  margin: 0;
+  max-width: 50ch;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.collection-shop-head .collection-shop-actions {
+  justify-content: flex-start;
+}
+.collection-shop-kicker {
+  display: block;
+  color: var(--a);
+  font: 12px/1.45 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.collection-shop-tabs {
+  flex-wrap: wrap;
+  margin-bottom: 23px;
+}
+#studioPane .collection-shop-button,
+#studioPane :is(.collection-shop-head,.collection-shop-tabs,.collection-shop-card-foot,.collection-shop-stage-nav) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 650;
+  background: transparent;
+  text-decoration: none;
+  color: var(--ink);
+}
+#studioPane .collection-shop-button:hover,
+#studioPane :is(.collection-shop-tabs,[data-studio^="workshop-"]) [aria-pressed="true"],
+#studioPane .collection-shop-button.is-active {
+  color: var(--a);
+  border-color: var(--a);
+}
+#studioPane .collection-shop-head .collection-shop-primary,
+#studioPane .collection-shop-stage-nav .main {
+  background: var(--a);
+  color: var(--bg);
+  border-color: var(--a);
+}
+.collection-shop-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.collection-shop-workbench {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+.collection-shop-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+#studioPane .collection-shop-columns h2 {
+  font: 400 clamp(23px, 2.4vw, 29px)/1.1 var(--serif);
+  letter-spacing: -.04em;
+  margin: 0;
+}
+.collection-shop-badge {
+  border-radius: 24px;
+  padding: 4px 9px;
+  background: var(--pale);
+  color: var(--ink);
+  white-space: nowrap;
+  font: 11px/1.45 var(--mono);
+  text-transform: uppercase;
+}
+.collection-shop-card-head,
+.collection-shop-card-foot,
+.collection-shop-pad {
+  padding: 18px 22px;
+}
+.collection-shop-card-head {
+  border-bottom: 1px solid var(--line);
+}
+.collection-shop-card-foot {
+  border-top: 1px solid var(--line);
+}
+.collection-shop-pad p {
+  margin: 9px 0 0;
+  color: var(--soft);
+}
+.collection-shop-plate {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 1px solid #d0bba1;
+  border-radius: 12px;
+  color: #533b2a;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 24% 17%, #f3e8d4, transparent 68%), linear-gradient(128deg,#d5bca0,#efe1cc 63%,#d8c2a6);
+}
+.collection-shop-plate figcaption,
+.collection-shop-plate-foot {
+  padding: 17px 20px;
+  gap: 7px 14px;
+  flex-wrap: wrap;
+}
+.collection-shop-plate figcaption span {
+  font-size: 13px;
+}
+.collection-shop-plate .collection-shop-kicker {
+  color: #913317;
+}
+.collection-shop-plate-foot {
+  border-top: 1px solid #ccb59a;
+  background: #f5ecdd9c;
+}
+.collection-shop-plate-foot strong {
+  font: 600 clamp(15px, 1.65vw, 22px)/1.25 Arial,sans-serif;
+}
+.collection-shop-plate-foot p {
+  margin: 0;
+}
+.collection-shop-art {
+  width: 100%;
+  height: auto;
+}
+.collection-shop-plate .collection-shop-art {
+  min-height: 200px;
+  height: clamp(245px, 34vw, 470px);
+  padding: 6px 12px;
+}
+.collection-shop-columns:not(.collection-shop-workbench) .collection-shop-plate .collection-shop-art {
+  height: clamp(165px, 17vw, 270px);
+  min-height: 0;
+}
+.collection-shop-columns .studio-stock {
+  margin-top: 0;
+}
+.collection-shop-columns .studio-profile {
+  background: var(--bg);
+}
+.collection-shop-columns .studio-scroll table {
+  width: 100%;
+}
+.collection-shop-columns .studio-scroll th button,
+.collection-shop-check .workshop-checklist button {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  max-width: 100%;
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.collection-shop-columns :is(.studio-scroll, .workshop-checklist) th button .collection-shop-art,
+.collection-shop-check .workshop-checklist button .collection-shop-art {
+  width: 56px;
+  height: 43px;
+}
+.collection-shop-columns .studio-scroll thead,
+.collection-shop-columns :is(.studio-scroll,.workshop-checklist) .chosen,
+.collection-shop-stage.chosen {
+  background: var(--pale);
+}
+.collection-shop-columns .studio-scroll tbody tr + tr {
+  border-top: 1px solid var(--line);
+}
+.collection-shop-columns .studio-scroll tbody tr.chosen > th:first-child,
+.collection-shop-check .workshop-checklist .chosen,
+.collection-shop-stage.chosen {
+  box-shadow: inset 3px 0 var(--a);
+}
+.collection-shop-columns .studio-scroll th small,
+.collection-shop-check .workshop-checklist small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  margin-top: 3px;
+  color: var(--soft);
+}
+.collection-shop-columns .studio-scroll th .mobile-material {
+  display: none;
+}
+#studioPane .collection-shop-purchase {
+  padding: 0;
+  margin: 24px 0;
+}
+.collection-shop-stock-intro {
+  padding: 0 22px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.collection-shop-purchase .shop-line {
+  padding: 12px 22px;
+}
+.collection-shop-purchase .shop-line summary small {
+  display: inline;
+  padding-left: 8px;
+  color: var(--soft);
+}
+.collection-shop-purchase .shop-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  border: 0;
+  padding: 14px 0 0;
+}
+.collection-shop-purchase .shop-options label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.collection-shop-purchase .shop-options :is(input, select) {
+  width: 100%;
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+  padding-inline: 12px;
+  height: 42px;
+  font-size: 14px;
+}
+.collection-shop-purchase .shop-note {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+  background: var(--pale);
+}
+.collection-shop-purchase .shop-ticket {
+  background: var(--bg);
+  margin: 11px 0 0;
+}
+.collection-shop-purchase .shop-bar {
+  background: repeating-linear-gradient(45deg, var(--bg) 0 4px, var(--line) 4px 5px);
+}
+.collection-shop-purchase .shop-bar i {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  height: 30px;
+  color: white;
+  background: repeating-linear-gradient(4deg, #a86e4a, #8d5638 4px, #a86e4a 6px);
+  font: 11px var(--mono);
+}
+.collection-shop-check .workshop-checklist > div {
+  padding: 10px 15px;
+}
+.collection-shop-check .workshop-checklist [data-cut-check] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+.collection-shop-check .workshop-action,
+.collection-shop-stage-nav {
+  position: static;
+  padding: 15px;
+}
+.collection-shop-stage-nav {
+  flex-wrap: wrap;
+}
+.collection-shop-progress {
+  padding: 18px 20px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.collection-shop-progress .row span {
+  color: var(--a);
+  font-weight: 650;
+}
+[data-studio-view] #studioPane .collection-shop-progress progress {
+  height: 6px;
+  margin: 9px 0 2px;
+}
+.collection-shop-stage {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 16px;
+  background: var(--panel);
+}
+.collection-shop-stage span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 12px var(--mono);
+}
+@media (max-width: 800px) {
+  .collection-shop-columns,
+  .collection-shop-workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .collection-shop-head .collection-shop-actions {
+    flex-wrap: wrap;
+  }
+  #studioPane .collection-shop-head,
+  .collection-shop-tabs {
+    margin-bottom: 16px;
+  }
+  .collection-shop-card-head,
+  .collection-shop-card-foot,
+  .collection-shop-pad,
+  .collection-shop-plate figcaption,
+  .collection-shop-plate-foot {
+    padding: 13px;
+  }
+  .collection-shop-columns .studio-scroll th small.mobile-material {
+    display: block;
+  }
+  .collection-shop-columns .studio-scroll th button .collection-shop-art {
+    display: none;
+  }
+  .collection-shop-columns .studio-scroll table {
+    table-layout: fixed;
+  }
+  .collection-shop-columns .studio-scroll tr > :first-child {
+    width: 45%;
+  }
+  .collection-shop-columns .studio-scroll tr > :nth-child(2) {
+    width: 13%;
+  }
+  .collection-shop-columns .studio-scroll tr > :nth-child(3) {
+    width: 42%;
+  }
+  .collection-shop-columns .studio-scroll :is(th,td) {
+    overflow-wrap: anywhere;
+  }
+  .collection-shop-purchase :is(.shop-line,.collection-shop-stock-intro) {
+    padding-inline: 13px;
+  }
+  .collection-shop-purchase .shop-line summary small {
+    display: block;
+    padding-left: 15px;
+    margin-bottom: 0;
+  }
+}
+
+.collection-locate { margin: 0 auto 16px; display: flex; }
+#cutPreview { width: min(92vw, 980px); padding: 14px; }
+#cutPreview h2 { margin: 0; }
+#cutPreview #stage {
+  display: flex;
+  height: min(70dvh, 700px);
+  min-height: 280px;
+  margin-top: 12px;
+  border-radius: 12px;
+}
+#cutPreview #modes, #cutPreview #north { display: none; }
+
+/* Give the hidden model enough space to render printable stage images. */
+#stage.collection-guide-capture {
+  display: flex !important;
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 960px;
+  height: 680px;
+  pointer-events: none;
+}

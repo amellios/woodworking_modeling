@@ -2,6 +2,14 @@
 
 Model furniture using individual boards and rods in a WebGL 2 browser. **C** opens grouped cuts and **W** opens Workshop. Search Commands for the illustrated assembly guide.
 
+## Collection workspace
+
+**Projects** shows saved projects and their previews. Choose **Customize Koto** to size a media console, select oak, walnut or maple, and compare door profiles. Review the dimensions and choose **Create project** to open a new 13-piece model. Cancel leaves the workspace unchanged. Grooves and handles are illustrative. The cut list uses flat door blanks, and the doors are separate pieces.
+
+**Design** opens the live model and inspector. Use the pieces tray below the model to select boards and rods. On a phone, switch between **Pieces** and **Properties**. Material swatches change the selected board. The material menu includes the full set of supported choices.
+
+**Planning** opens grouped cuts. Select a group and choose **Locate in 3D** to see the matching pieces in the model. **Back to cuts** returns to the same group. **Workshop** tracks completed cuts and shows the assembly sequence. Use **Isolate piece** to inspect a concealed part. Printing the illustrated guide keeps your place in the assembly.
+
 ## Navigate the model
 
 - Drag empty space to orbit. Choose **Pan** to drag anywhere, including over furniture. Press **Esc** or select Pan again to return to editing. Right-drag or Alt-drag pans temporarily.
@@ -11,7 +19,7 @@ Model furniture using individual boards and rods in a WebGL 2 browser. **C** ope
 
 ## Plan a lumber purchase
 
-Open **Cut list → What to buy**. Set the saw kerf, maximum stock length and shop service. Expand each purchase to see its assigned piece IDs, finished dimensions and spare length. **Print / PDF** includes these instructions. Shop settings last for the current session.
+Open **Planning → What to buy**. Set the saw kerf, maximum stock length and shop service. Expand each purchase to see its assigned piece IDs, finished dimensions and spare length. **Print / PDF** includes these instructions. Shop settings last for the current session.
 
 Try opening `examples/F-One-2x4.json`. Four 600 mm pine rails need 2,409 mm with three 3 mm kerfs. One nominal 2×4 × 8 ft (actual 2,438.4 × 88.9 × 38.1 mm) leaves 29.4 mm before the final separation cut and trimming.
 
@@ -52,7 +60,13 @@ Use Node.js 22 or newer. Run `npm ci` and `npm run dev` (port 5173, configurable
 
 Run `npm run build` to create **dist/Woodworks-Studio.html**. This single file contains the renderer, fonts and application. It does not need a server or an internet connection. The development page and standalone file may use different browser storage. Use **Save file** to transfer a project, then **Open project file** to add it as a separate copy. Keep dated backups. There is no cloud sync.
 
-Run `npm test` to rebuild and run the Playwright suite against the standalone page served in memory. Set CHROMIUM_PATH to a Chromium executable or install one with `npx playwright install chromium` if /usr/bin/chromium is unavailable.
+Run `npm test` to rebuild and run the unit and Playwright suites. Test files run serially so browser workers do not compete for software WebGL resources on smaller machines. The browser tests serve the standalone page in memory. Set CHROMIUM_PATH to a Chromium executable or install one with `npx playwright install chromium` if /usr/bin/chromium is unavailable.
+
+## Collection implementation
+
+The Collection palette and shared controls live in `src/collection.css`. The shell, model editor, planner and builder have separate stylesheets loaded by `index.html`. The Koto project factory and its preview live in `src/collection-console.js`. Project creation uses the existing workspace format and leaves saved projects intact.
+
+`tests/collection-console.test.js` checks geometry, contact faces, material and profile choices, preview drawing and stock planning. `tests/collection-ui.test.js` checks computed styles, viewport fit from 320 to 1440 pixels, project creation, planning and Workshop persistence in Chromium.
 
 ## Development notes
 

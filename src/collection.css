@@ -1,0 +1,115 @@
+/* Collection foundations. Keep semantic studio tokens so alternate views,
+   editing tools and native form controls use the same palette. */
+body {
+  --bg: #f4f0e7;
+  --panel: #fffdf8;
+  --ink: #352a22;
+  --a: #a63b20;
+  --soft: #706457;
+  --line: #d8cfc1;
+  --pale: #f8e6d9;
+  --floor: #ebdfcc;
+  --hover: #eee3d4;
+  --shadow: 0 4px 18px #4c332311;
+  --accent: var(--a);
+  --hot: var(--a);
+  --paper: var(--panel);
+  --fog: var(--bg);
+  --quiet: var(--soft);
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: "Courier New", monospace;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: normal;
+  background: var(--bg);
+  accent-color: var(--a);
+}
+body.night {
+  --bg: #231f1c;
+  --panel: #302a25;
+  --ink: #fff7eb;
+  --a: #ffac87;
+  --soft: #cebdad;
+  --line: #5b4d42;
+  --pale: #523025;
+  --floor: #241e19;
+  --hover: #473c33;
+  --shadow: 0 5px 20px #100c0a30;
+  --accent: var(--a);
+  --hot: var(--a);
+  --paper: var(--panel);
+  --fog: var(--bg);
+  --quiet: var(--soft);
+}
+button, select, input {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+button { border-radius: 32px; }
+button:not(:disabled):hover, select:hover { border-color: var(--a); }
+button.main, button.main:hover, .bar .on, .bar .on:hover {
+  background: var(--a);
+  border-color: var(--a);
+  color: #fff;
+}
+.night :is(button.main, .bar .on) { color: var(--bg); }
+button.main:hover { filter: brightness(.92); }
+dialog {
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow: 0 22px 72px #26150729;
+}
+dialog::backdrop {
+  background: #352a224d;
+  backdrop-filter: blur(5px);
+}
+dialog h2, #studioPanelsTitle, #roomTitle, #jointTitle {
+  font: 400 clamp(24px, 2.35vw, 36px)/1.1 var(--serif);
+  letter-spacing: -.045em;
+}
+dialog :is(.keyList h3, .label, .commandFoot) {
+  font: 12px/1.4 var(--mono);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  color: var(--a);
+}
+#results button { border-radius: 8px; min-height: 42px; }
+#dialog .finder, #studioPanels { background: var(--bg); }
+#dialog .finder input { background: transparent; }
+#dialog kbd { color: var(--soft); background: var(--bg); border-color: var(--line); }
+#studioPanels input[type=range] { width: 100%; }
+#studioPanels button { margin-block-start: 10px; }
+#jointEditor .joint-bar, #roomEditor .room-bar { background: var(--bg); }
+:is(#jointEditor, #roomEditor) .main { padding-inline: 22px; }
+.room-switch, .joint-group { border-radius: 32px; background: var(--panel); }
+.joint-group [aria-pressed="true"], .room-switch [aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--a);
+  box-shadow: inset 0 0 0 1px var(--a);
+}
+.joint-view {
+  background: radial-gradient(var(--line) .85px, transparent 1px) 0 0/18px 18px,
+    linear-gradient(135deg,var(--bg),var(--floor));
+}
+.joint-settings section h3, .room-settings section h3 {
+  font: 400 22px/1.14 var(--serif);
+  letter-spacing: -.03em;
+}
+.room-settings label span, .joint-settings :is(input,select) { background: var(--bg); }
+#roomHint, #jointCaption { color: var(--quiet); }
+@media (max-width: 760px) {
+  #roomTitle, #jointTitle { font-size: 21px; }
+  .joint-settings section h3, .room-settings section h3 { font-size: 19px; }
+  #roomEditor .room-bar, #jointEditor .joint-bar { gap: 6px; }
+}
+@media print {
+  body, body.night {
+    color-scheme: light;
+    --bg: white;
+    --panel: white;
+    --ink: #352a22;
+    --a: #a63b20;
+    --soft: #594f45;
+    --line: #d8cfc1;
+  }
+}

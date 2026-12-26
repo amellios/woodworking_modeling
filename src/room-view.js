@@ -47,11 +47,11 @@ globalThis.createRoomView = function createRoomView(container) {
     ctx.textBaseline = "middle";
     const compact = w < 460 || h < 300;
     const dark = document.body.classList.contains("night");
-    const ink = dark ? "#f2f2f3" : "#292b2e",
-      soft = dark ? "#b6b6b9" : "#63676c";
-    const accent = dark ? "#ff8051" : "#ea5926";
+    const ink = dark ? "#fff7eb" : "#352a22",
+      soft = dark ? "#cebdad" : "#706457";
+    const accent = dark ? "#ffac87" : "#a63b20";
     const alert = dark ? "#ff9382" : "#ba351d";
-    ctx.fillStyle = dark ? "#1a1b1e" : "#f7f7f5";
+    ctx.fillStyle = dark ? "#241e19" : "#eee5d5";
     ctx.fillRect(0, 0, w, h);
     canvas.style.cursor = spatial ? (drag ? "grabbing" : "grab") : drawing() ? "crosshair" : "default";
 
@@ -116,7 +116,7 @@ globalThis.createRoomView = function createRoomView(container) {
           const t = along + s * step * range;
           return project(axis ? [t, i * step] : [i * step, t]);
         });
-        path(segment, i ? (dark ? "#292b2e" : "#e7e8e6") : dark ? "#414345" : "#d5d7d5", 0.8);
+        path(segment, i ? (dark ? "#352a22" : "#e1d5c1") : dark ? "#414345" : "#cdbca6", 0.8);
       }
     }
 
@@ -143,7 +143,7 @@ globalThis.createRoomView = function createRoomView(container) {
     );
     for (const { polygon, top, bottom, wall, gap } of solids) {
       const overlap = gap < -1e-6;
-      const outline = overlap ? alert : wall ? "#858b8e" : "#986336";
+      const outline = overlap ? alert : wall ? "#8c7562" : "#986336";
       const cap = polygon.map((p) => project(p, top));
       if (spatial) {
         const winding = Math.sign(
@@ -181,8 +181,8 @@ globalThis.createRoomView = function createRoomView(container) {
               ? ["#f7d1c7", "#e0a194"]
               : wall
                 ? shaded
-                  ? ["#d0d3d4", "#b5b9bb"]
-                  : ["#e0e2e3", "#cbcecf"]
+                  ? ["#e0d0b9", "#b6a086"]
+                  : ["#ebdfce", "#d4c3aa"]
                 : shaded
                   ? ["#bf844c", "#9f6635"]
                   : ["#e4ad70", "#c98e50"];
@@ -191,7 +191,7 @@ globalThis.createRoomView = function createRoomView(container) {
             path([cap[i], cap[next], project(q, bottom), project(p, bottom)], outline, 0.75, shade);
           });
       }
-      path(cap, outline, 0.9, overlap ? "#f7c4b7" : wall ? (spatial ? "#f3f4f4" : "#cbd0d2") : "#ecc08a");
+      path(cap, outline, 0.9, overlap ? "#f7c4b7" : wall ? (spatial ? "#fffdf8" : "#d8cfc1") : "#ecc08a");
     }
 
     const font = (size, bold = 550) => {

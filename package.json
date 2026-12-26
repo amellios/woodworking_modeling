@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node tools/serve.js",
     "build": "node tools/build.js",
-    "test": "npm run build && node --test"
+    "test": "npm run build && node --test --test-concurrency=1"
   },
   "devDependencies": {
     "playwright": "^1.66.0",

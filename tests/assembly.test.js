@@ -230,10 +230,24 @@ async function dragOnCanvas(p, from, to) {
   await move(to);
 }
 
+async function snapPracticePoints(p) {
+  const { width, height } = await p.locator("#view canvas").boundingBox();
+  // The fitted sample scales with the stage height on desktop. Measure both
+  // offsets from the canvas centre in those units so widening the stage
+  // doesn't shift the clicks away from the pieces.
+  const point = (x, y) => [0.5 + (x * height) / width, 0.5 + y];
+  return {
+    divider: point(0.216, 0.062),
+    baseTop: point(-0.059, 0.051),
+    clearOfBase: point(0.31, 0.062),
+  };
+}
+
 test("A01 snap preview cancels, attaches once or leaves a free piece", async (t) => {
   const p = await open(t, "Snap practice");
   const before = await project(p);
-  const move = () => dragOnCanvas(p, [0.73, 0.57], [0.43, 0.557]);
+  const { divider, baseTop, clearOfBase } = await snapPracticePoints(p);
+  const move = () => dragOnCanvas(p, divider, baseTop);
   await move();
   assert.match(await p.innerText("#snapNote"), /Above.*Base.*centred/);
   await p.keyboard.press("Escape");
@@ -252,7 +266,7 @@ test("A01 snap preview cancels, attaches once or leaves a free piece", async (t)
   assert.doesNotMatch(await p.innerText("#snapNote"), /Release to attach/);
   await p.mouse.up();
   assert.deepEqual((await project(p)).links, []);
-  await dragOnCanvas(p, [0.73, 0.57], [0.78, 0.57]);
+  await dragOnCanvas(p, divider, clearOfBase);
   await p.mouse.up();
   const free = await project(p);
   assert.deepEqual(free.links, []);
@@ -616,7 +630,8 @@ test("Dragging a multi-selection keeps the spacing of unlinked pieces", async (t
   await action(p, "check:1");
   await action(p, "check:2");
   const before = await project(p);
-  await dragOnCanvas(p, [0.73, 0.57], [0.79, 0.57]);
+  const { divider, clearOfBase } = await snapPracticePoints(p);
+  await dragOnCanvas(p, divider, clearOfBase);
   await p.mouse.up();
   const after = await project(p);
   const offsets = after.b.map((part, index) =>

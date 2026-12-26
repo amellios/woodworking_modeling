@@ -1,6 +1,16 @@
 # Woodworks Studio verification
 
-## Software checks
+## Collection redesign
+
+The Collection pass ran 60 checks with zero failures or skips on Linux using Node 24.22.3 and Chromium 156.0.8078.79. Run `npm test` to rebuild the standalone app and repeat the suite.
+
+- Five Koto tests cover cabinet geometry at three widths, attachment contacts, project serialization, stock planning and preview options.
+- Three browser tests check the Collection layout from 320 to 1440 pixels, project creation through Workshop progress, and highlighted assembly images with print and cancel behavior.
+- The 52 existing checks include model editing, touch controls, storage failures, file round trips, room geometry, joinery, cut grouping and purchase planning.
+
+The browser assertions sample layout, style and interaction states. They do not compare every pixel with a reference image or verify fabrication tolerances.
+
+## Previous release checks
 
 The release pass ran 43 tests with zero failures or skips using Node 24.22.3 and Chromium 156.0.8078.79 on Linux. The last adjustment rounded displayed straight-bore depths to six decimals. The catalog, joint solver and end-to-end two-method workflow passed again after that adjustment.
 

@@ -123,7 +123,7 @@
       const [x0, y0] = local(point);
       const x = side ? 495 : 126;
       return `<path d="M${X(x0)} ${Y(y0)} L${x + (side ? -18 : 18)} ${y}H${x}" stroke="var(--soft)" fill="none"/>
-        <circle cx="${X(x0)}" cy="${Y(y0)}" r="2.7" fill="#ea5926"/>
+        <circle cx="${X(x0)}" cy="${Y(y0)}" r="2.7" fill="var(--accent)"/>
         <text x="${x + (side ? 7 : -7)}" y="${y + 5}" text-anchor="${side ? "start" : "end"}">${text}</text>`;
     };
     const middle = (p, q) => p.map((n, i) => (n + q[i]) / 2);

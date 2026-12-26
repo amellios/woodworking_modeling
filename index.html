@@ -8,6 +8,11 @@
   <link rel="stylesheet" href="src/output.css" />
   <link rel="stylesheet" href="src/joints.css" />
   <link rel="stylesheet" href="src/room.css" />
+  <link rel="stylesheet" href="src/collection.css" />
+  <link rel="stylesheet" href="src/collection-shell.css" />
+  <link rel="stylesheet" href="src/collection-design.css" />
+  <link rel="stylesheet" href="src/collection-shop.css" />
+  <link rel="stylesheet" href="src/collection-console.css" />
   <!--Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -132,6 +137,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <aside id="right"></aside>
   </main>
+  <dialog id="cutPreview" aria-label="Selected cut in the model">
+    <form method="dialog" class="row between">
+      <h2>Selected cut</h2>
+      <button>Back to cuts</button>
+    </form>
+  </dialog>
   <dialog id="dialog"></dialog>
   <dialog id="studioPanels" aria-labelledby="studioPanelsTitle">
     <h2 id="studioPanelsTitle">Editor panels</h2>
@@ -167,5 +178,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <script src="src/fastener-view.js"></script>
   <script src="src/joint-editor.js"></script>
   <script src="src/stock.js"></script>
+  <script src="src/collection-console.js"></script>
   <script src="src/studio.js"></script>
 </html>
